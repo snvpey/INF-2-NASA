@@ -1,0 +1,32 @@
+# Base H2 locale (fichier)
+data/
+
+# Secrets / environnement
+.env
+.env.*
+*.local.properties
+
+# Maven
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# Frontend
+node_modules/
+dist/
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+.apt_generated
+.sts4-cache
+
+# OS
+.DS_Store
+Thumbs.db
