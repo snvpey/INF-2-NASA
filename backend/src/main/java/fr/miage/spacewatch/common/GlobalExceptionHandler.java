@@ -2,6 +2,7 @@ package fr.miage.spacewatch.common;
 
 import fr.miage.spacewatch.apod.InvalidApodDateException;
 import fr.miage.spacewatch.asteroid.AsteroidNotFoundException;
+import fr.miage.spacewatch.asteroid.InvalidSyncRangeException;
 import fr.miage.spacewatch.nasa.NasaUnavailableException;
 import fr.miage.spacewatch.user.EmailAlreadyUsedException;
 import fr.miage.spacewatch.user.InvalidNameException;
@@ -31,6 +32,12 @@ public class GlobalExceptionHandler {
     // SCRUM-21 : date APOD future ou antérieure au 16/06/1995 -> 400
     @ExceptionHandler(InvalidApodDateException.class)
     public ResponseEntity<ErrorResponse> handleInvalidApodDate(InvalidApodDateException ex) {
+        return build(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
+    // SCRUM-23 : période de synchronisation invalide (fin avant début ou plus de 7 jours) -> 400
+    @ExceptionHandler(InvalidSyncRangeException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidSyncRange(InvalidSyncRangeException ex) {
         return build(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
