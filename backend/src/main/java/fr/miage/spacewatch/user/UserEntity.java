@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Set;
 
 import fr.miage.spacewatch.asteroid.AsteroidEntity;
+import fr.miage.spacewatch.favorite.FavoriteEntity;
 import fr.miage.spacewatch.notification.NotificationEntity;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -45,9 +46,9 @@ public class UserEntity {
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<NotificationEntity> notifications = new ArrayList<>();
 
-    // Relation préparée pour E5, commentée car FavoriteEntity n'existe pas encore (SCRUM-27)
-    // @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
-    // private List<FavoriteEntity> favorites = new ArrayList<>();
+    // SCRUM-27 : favoris APOD de l'utilisateur, même principe que les notifications.
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<FavoriteEntity> favorites = new ArrayList<>();
 
     // SCRUM-26 : watchlist = astéroïdes suivis par l'utilisateur.
     // Relation plusieurs-à-plusieurs : un utilisateur suit plusieurs astéroïdes, et un astéroïde
@@ -84,6 +85,7 @@ public class UserEntity {
     public void setEmail(String email) { this.email = email; }
     public Instant getCreatedAt() { return createdAt; }
     public List<NotificationEntity> getNotifications() { return notifications; }
+    public List<FavoriteEntity> getFavorites() { return favorites; }
     public Set<AsteroidEntity> getWatchlist() { return watchlist; }
 
     // SCRUM-26 : Set.add renvoie false si l'astéroïde est déjà présent (et ne l'ajoute pas).
