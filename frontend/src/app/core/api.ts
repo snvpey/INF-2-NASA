@@ -1,7 +1,8 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { SILENT_ERRORS } from './error.interceptor';
 import {
   Apod,
   AppNotification,
@@ -112,9 +113,11 @@ export class FavoriteApi {
 export class NotificationApi {
   private readonly http = inject(HttpClient);
 
-  /** Du plus récent au plus ancien */
-  list(userId: number): Observable<AppNotification[]> {
-    return this.http.get<AppNotification[]>(`${api}/users/${userId}/notifications`);
+  /** Du plus récent au plus ancien. silent : pas de snackbar en cas d'échec (polling). */
+  list(userId: number, silent = false): Observable<AppNotification[]> {
+    return this.http.get<AppNotification[]>(`${api}/users/${userId}/notifications`, {
+      context: new HttpContext().set(SILENT_ERRORS, silent),
+    });
   }
 
   markRead(id: number): Observable<void> {

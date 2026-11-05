@@ -83,6 +83,11 @@
             }
           </svg>
           <span class="lbl">{{ link.label }}</span>
+          @if (link.path === '/notifications' && feed.unread()) {
+            <span class="count" [attr.aria-label]="feed.unread() + ' non lue(s)'">
+              {{ feed.unread() }}
+            </span>
+          }
         </a>
       }
     }
