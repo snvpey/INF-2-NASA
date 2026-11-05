@@ -15,8 +15,17 @@ export const routes: Routes = [
     title: 'Photo du jour',
     loadComponent: () => import('./pages/apod/apod-page').then((m) => m.ApodPage),
   },
-  { path: 'asteroids', title: 'Astéroïdes', loadComponent: todo },
-  { path: 'asteroids/:id', title: 'Astéroïde', loadComponent: todo },
+  {
+    path: 'asteroids',
+    title: 'Astéroïdes',
+    loadComponent: () => import('./pages/asteroids/asteroids-page').then((m) => m.AsteroidsPage),
+  },
+  {
+    path: 'asteroids/:id',
+    title: 'Astéroïde',
+    loadComponent: () =>
+      import('./pages/asteroids/asteroid-detail-page').then((m) => m.AsteroidDetailPage),
+  },
   { path: 'watchlist', title: 'Watchlist', loadComponent: todo },
   { path: 'favorites', title: 'Favoris', loadComponent: todo },
   { path: 'notifications', title: 'Notifications', loadComponent: todo },

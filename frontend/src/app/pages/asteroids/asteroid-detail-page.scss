@@ -1,0 +1,41 @@
+.strip svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  text {
+    font-family: var(--font);
+    font-size: 12px;
+    fill: var(--muted);
+  }
+  .tick {
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .strong {
+    fill: var(--text);
+  }
+  .axis {
+    stroke: #5a5a60;
+    stroke-width: 2;
+  }
+  .tick-line,
+  .stem {
+    stroke: var(--control);
+  }
+  .earth {
+    fill: var(--accent);
+  }
+  .moon {
+    fill: var(--pill-ink);
+  }
+  .moon-line {
+    stroke: var(--faint);
+    stroke-dasharray: 3 3;
+  }
+  .dot {
+    fill: var(--text);
+    &.next {
+      fill: var(--accent);
+    }
+  }
+}
