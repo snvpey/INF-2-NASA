@@ -3,14 +3,21 @@ package fr.miage.spacewatch.user;
 import java.util.UUID;
 
 import tools.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import fr.miage.spacewatch.nasa.NasaApod;
+import fr.miage.spacewatch.nasa.NasaClient;
+
 import static org.hamcrest.Matchers.notNullValue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -27,6 +34,17 @@ class UserApiTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    // POST /users enrichit désormais l'événement USER_CREATED avec le titre APOD du jour (SCRUM-32) :
+    // sans ce mock, chaque création d'utilisateur ferait un vrai appel réseau à la NASA.
+    @MockitoBean
+    private NasaClient nasaClient;
+
+    @BeforeEach
+    void mockNasa() {
+        when(nasaClient.getApod(any())).thenReturn(new NasaApod(
+                java.time.LocalDate.now(), "Nebuleuse", "...", "https://apod.nasa.gov/a.jpg", null, "image", null));
+    }
 
     @Test
     void create_withValidBody_returns201() throws Exception {

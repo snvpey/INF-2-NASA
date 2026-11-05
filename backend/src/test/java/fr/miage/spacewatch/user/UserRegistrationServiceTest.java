@@ -7,6 +7,7 @@ import static org.mockito.Mockito.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
@@ -17,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import fr.miage.spacewatch.messaging.UserCreatedEvent;
+import fr.miage.spacewatch.messaging.UserEventEnricher;
 import fr.miage.spacewatch.messaging.UserEventPublisher;
 
 @DataJpaTest
@@ -28,6 +30,14 @@ class UserRegistrationServiceTest {
     @Autowired UserRepository userRepository;
 
     @MockitoBean UserEventPublisher eventPublisher;
+    @MockitoBean UserEventEnricher eventEnricher;
+
+    // L'enrichissement du titre APOD est testé dans UserEventEnricherTest : ici l'enricher
+    // est transparent (renvoie l'événement reçu tel quel).
+    @BeforeEach
+    void enricherTransparent() {
+        when(eventEnricher.enrich(any())).thenAnswer(invocation -> invocation.getArgument(0));
+    }
 
     @AfterEach
     void nettoyer() {
