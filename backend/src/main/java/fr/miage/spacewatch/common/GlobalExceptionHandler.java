@@ -13,6 +13,7 @@ import fr.miage.spacewatch.apod.InvalidApodDateException;
 import fr.miage.spacewatch.asteroid.AsteroidNotFoundException;
 import fr.miage.spacewatch.asteroid.InvalidSyncRangeException;
 import fr.miage.spacewatch.nasa.NasaUnavailableException;
+import fr.miage.spacewatch.notification.NotificationNotFoundException;
 import fr.miage.spacewatch.user.EmailAlreadyUsedException;
 import fr.miage.spacewatch.user.InvalidNameException;
 import fr.miage.spacewatch.user.UserNotFoundException;
@@ -20,7 +21,9 @@ import fr.miage.spacewatch.user.UserNotFoundException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler({UserNotFoundException.class, AsteroidNotFoundException.class})
+    // SCRUM-28 : NotificationNotFoundException ajoutée (PATCH /notifications/{id}/read sur un id inconnu)
+    @ExceptionHandler({UserNotFoundException.class, AsteroidNotFoundException.class,
+                       NotificationNotFoundException.class})
     public ResponseEntity<ErrorResponse> handleNotFound(RuntimeException ex) {
         return build(HttpStatus.NOT_FOUND, ex.getMessage());
     }
