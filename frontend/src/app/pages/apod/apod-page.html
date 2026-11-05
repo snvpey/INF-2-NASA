@@ -1,0 +1,75 @@
+<div class="page">
+  <div class="title-row">
+    <div>
+      <h1>Photo du jour</h1>
+      <p class="sub">{{ date() | date: 'd MMMM y' }} · Astronomy Picture of the Day, NASA</p>
+    </div>
+  </div>
+
+  <div class="apod">
+    <figure [class.loading]="loading()">
+      @if (apod(); as a) {
+        @if (videoUrl(); as url) {
+          <iframe [src]="url" [title]="a.title" allowfullscreen></iframe>
+        } @else {
+          <img [src]="a.url" [alt]="a.title" />
+        }
+      } @else {
+        <span class="placeholder" aria-hidden="true"></span>
+      }
+    </figure>
+
+    <section class="panel text" aria-live="polite">
+      @if (loading()) {
+        <p class="sub" role="status">Chargement de la photo du {{ date() | date: 'd MMMM y' }}…</p>
+        <span class="skeleton" style="width: 70%"></span>
+        <span class="skeleton"></span>
+        <span class="skeleton" style="width: 85%"></span>
+      } @else if (error(); as message) {
+        <h2>Photo indisponible</h2>
+        <p class="explain">{{ message }}</p>
+        <div class="actions">
+          <button class="btn" type="button" (click)="retry()">Réessayer</button>
+        </div>
+      } @else if (apod(); as a) {
+        <h2>{{ a.title }}</h2>
+        <p class="explain">{{ a.explanation }}</p>
+        @if (a.copyright) {
+          <p class="copy">© {{ a.copyright }}</p>
+        } @else {
+          <p class="copy">Domaine public</p>
+        }
+      }
+
+      <div class="date-row">
+        <div class="field">
+          <label for="apod-date">Date</label>
+          <input
+            class="input"
+            id="apod-date"
+            type="date"
+            [min]="minDate"
+            [max]="today"
+            [value]="date()"
+            (change)="onDateChange($any($event.target).value)"
+          />
+        </div>
+        @if (saved()) {
+          <button class="btn" type="button" disabled>Dans tes favoris</button>
+        } @else {
+          <button
+            class="btn primary"
+            type="button"
+            [disabled]="!apod() || currentUser.currentId() === null"
+            (click)="addFavorite()"
+          >
+            Ajouter aux favoris
+          </button>
+        }
+      </div>
+      @if (currentUser.currentId() === null) {
+        <p class="hint">Choisis un utilisateur courant pour ajouter des favoris.</p>
+      }
+    </section>
+  </div>
+</div>

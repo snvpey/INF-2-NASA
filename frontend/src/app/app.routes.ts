@@ -10,7 +10,11 @@ export const routes: Routes = [
     title: 'Utilisateurs',
     loadComponent: () => import('./pages/users/users-page').then((m) => m.UsersPage),
   },
-  { path: 'apod', title: 'Photo du jour', loadComponent: todo },
+  {
+    path: 'apod',
+    title: 'Photo du jour',
+    loadComponent: () => import('./pages/apod/apod-page').then((m) => m.ApodPage),
+  },
   { path: 'asteroids', title: 'Astéroïdes', loadComponent: todo },
   { path: 'asteroids/:id', title: 'Astéroïde', loadComponent: todo },
   { path: 'watchlist', title: 'Watchlist', loadComponent: todo },
