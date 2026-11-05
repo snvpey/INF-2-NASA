@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import fr.miage.spacewatch.messaging.UserCreatedEvent;
+import fr.miage.spacewatch.messaging.UserEventEnricher;
 import fr.miage.spacewatch.messaging.UserEventPublisher;
 
 
@@ -15,17 +16,20 @@ public class UserRegistrationService {
 
     private final UserService userService;
     private final UserEventPublisher userEventPublisher;
+    private final UserEventEnricher userEventEnricher;
 
-    public UserRegistrationService(UserService userService, UserEventPublisher userEventPublisher) {
+    public UserRegistrationService(UserService userService, UserEventPublisher userEventPublisher,
+                                    UserEventEnricher userEventEnricher) {
         this.userService = userService;
         this.userEventPublisher = userEventPublisher;
+        this.userEventEnricher = userEventEnricher;
     }
 
     public UserView register(UserRequest request) {
         UserView created = userService.create(request);
 
         try {
-            userEventPublisher.publish(toEvent(created));
+            userEventPublisher.publish(userEventEnricher.enrich(toEvent(created)));
         } catch (RuntimeException ex) {
             // L'utilisateur existe déjà : on journalise au lieu de renvoyer une erreur au client
             log.error("Utilisateur {} créé, mais publication USER_CREATED en échec", created.id(), ex);

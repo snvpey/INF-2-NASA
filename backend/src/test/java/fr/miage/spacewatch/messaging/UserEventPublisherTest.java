@@ -1,18 +1,20 @@
 package fr.miage.spacewatch.messaging;
 
-import java.util.concurrent.TimeUnit;
+import java.time.Duration;
+import java.util.List;
 
+import fr.miage.spacewatch.audit.AuditLogEntity;
+import fr.miage.spacewatch.audit.AuditLogRepository;
 import fr.miage.spacewatch.user.UserEntity;
 import fr.miage.spacewatch.user.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.jms.core.JmsTemplate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-// Pas encore de consumer (SCRUM-33) : on lit directement la queue user.events.
-// shortcut: dès que le @JmsListener de SCRUM-33 existe, il consommera le message avant ce test -> vérifier via l'audit à la place.
+// Le @JmsListener de SCRUM-33 consomme désormais la queue user.events avant qu'on ait pu la lire
+// nous-mêmes : on vérifie la publication via la ligne d'audit qu'il écrit, pas via la queue.
 @SpringBootTest
 class UserEventPublisherTest {
 
@@ -23,7 +25,7 @@ class UserEventPublisherTest {
     private UserRepository userRepository;
 
     @Autowired
-    private JmsTemplate jmsTemplate;
+    private AuditLogRepository auditLogRepository;
 
     @Test
     void mapper_copieLesDonneesDeLUtilisateur() {
@@ -40,13 +42,26 @@ class UserEventPublisherTest {
     }
 
     @Test
-    void publish_envoieLEvenementSurUserEvents() {
+    void publish_envoieLEvenementSurUserEvents() throws InterruptedException {
         UserEntity user = userRepository.save(new UserEntity("Grace", "grace-publish@test.fr"));
         UserCreatedEvent event = UserEventMapper.toCreatedEvent(user);
 
         publisher.publish(event);
 
-        jmsTemplate.setReceiveTimeout(TimeUnit.SECONDS.toMillis(5));
-        assertThat(jmsTemplate.receiveAndConvert(JmsConfig.USER_EVENTS_QUEUE)).isEqualTo(event);
+        AuditLogEntity audit = attendreAuditDe(user.getId());
+        assertThat(audit.getEventType()).isEqualTo("USER_CREATED");
+    }
+
+    private AuditLogEntity attendreAuditDe(Long userId) throws InterruptedException {
+        Duration timeout = Duration.ofSeconds(5);
+        long deadline = System.nanoTime() + timeout.toNanos();
+        while (System.nanoTime() < deadline) {
+            List<AuditLogEntity> trouve = auditLogRepository.findAllByOrderByOccurredAtDesc().stream()
+                    .filter(a -> a.getUserId().equals(userId))
+                    .toList();
+            if (!trouve.isEmpty()) return trouve.getFirst();
+            Thread.sleep(50);
+        }
+        throw new AssertionError("Aucune ligne d'audit pour userId=" + userId + " après " + timeout);
     }
 }
