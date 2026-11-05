@@ -22,6 +22,7 @@
               "kilometers_per_hour": "27314.5073711477"
             },
             "miss_distance": {
+              "lunar": "141.3067",
               "kilometers": "54318307.715"
             },
             "orbiting_body": "Earth"

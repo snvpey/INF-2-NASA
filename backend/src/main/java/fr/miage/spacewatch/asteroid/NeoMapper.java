@@ -1,37 +1,37 @@
 package fr.miage.spacewatch.asteroid;
 
-import java.util.List;
-
 import fr.miage.spacewatch.nasa.NasaNeo;
 
-// Pattern : Message Translator.
-// Traduit le DTO NASA (NasaNeo, déjà converti chaînes -> nombres par Jackson dans NasaClient)
-// vers notre modèle métier (AsteroidEntity + CloseApproach).
+/**
+ * Pattern : Message Translator.
+ * Traduit le DTO NASA (NasaNeo) vers notre modèle métier (AsteroidEntity + CloseApproach).
+ */
 public final class NeoMapper {
 
     private NeoMapper() {}
 
     public static AsteroidEntity toEntity(NasaNeo neo) {
-        List<CloseApproach> closeApproaches = neo.closeApproachData().stream()
-                .map(NeoMapper::toCloseApproach)
-                .toList();
-
-        return new AsteroidEntity(
+        AsteroidEntity asteroid = new AsteroidEntity(
                 neo.id(),
                 neo.name(),
                 neo.nasaJplUrl(),
                 neo.absoluteMagnitudeH(),
-                neo.estimatedDiameter().kilometers().min(),
-                neo.estimatedDiameter().kilometers().max(),
                 neo.potentiallyHazardous(),
-                closeApproaches);
+                new EstimatedDiameter(
+                        neo.estimatedDiameter().kilometers().min(),
+                        neo.estimatedDiameter().kilometers().max()));
+
+        neo.closeApproachData().stream()
+                .map(NeoMapper::toCloseApproach)
+                .forEach(asteroid::addCloseApproach);
+        return asteroid;
     }
 
     private static CloseApproach toCloseApproach(NasaNeo.CloseApproach c) {
         return new CloseApproach(
                 c.closeApproachDate(),
+                new MissDistance(c.missDistance().kilometers(), c.missDistance().lunar()),
                 c.relativeVelocity().kilometersPerHour(),
-                c.missDistance().kilometers(),
                 c.orbitingBody());
     }
 }

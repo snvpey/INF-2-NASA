@@ -1,9 +1,9 @@
 package fr.miage.spacewatch.nasa;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 import java.time.LocalDate;
 import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 public record NasaNeo(
         String id,
@@ -32,6 +32,5 @@ public record NasaNeo(
     public record RelativeVelocity(@JsonProperty("kilometers_per_hour") double kilometersPerHour) {
     }
 
-    public record MissDistance(double kilometers) {
-    }
+    public record MissDistance(double kilometers, double lunar) {}
 }
