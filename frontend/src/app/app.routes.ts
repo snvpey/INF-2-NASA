@@ -5,7 +5,11 @@ const todo = () => import('./pages/todo-page').then((m) => m.TodoPage);
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'asteroids' },
-  { path: 'users', title: 'Utilisateurs', loadComponent: todo },
+  {
+    path: 'users',
+    title: 'Utilisateurs',
+    loadComponent: () => import('./pages/users/users-page').then((m) => m.UsersPage),
+  },
   { path: 'apod', title: 'Photo du jour', loadComponent: todo },
   { path: 'asteroids', title: 'Astéroïdes', loadComponent: todo },
   { path: 'asteroids/:id', title: 'Astéroïde', loadComponent: todo },
