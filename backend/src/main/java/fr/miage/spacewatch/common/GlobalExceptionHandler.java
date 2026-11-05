@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import fr.miage.spacewatch.apod.InvalidApodDateException;
 import fr.miage.spacewatch.asteroid.AsteroidNotFoundException;
 import fr.miage.spacewatch.asteroid.InvalidSyncRangeException;
+import fr.miage.spacewatch.favorite.FavoriteAlreadyExistsException;
+import fr.miage.spacewatch.favorite.FavoriteNotFoundException;
 import fr.miage.spacewatch.nasa.NasaUnavailableException;
 import fr.miage.spacewatch.notification.NotificationNotFoundException;
 import fr.miage.spacewatch.user.EmailAlreadyUsedException;
@@ -22,8 +24,9 @@ import fr.miage.spacewatch.user.UserNotFoundException;
 public class GlobalExceptionHandler {
 
     // SCRUM-28 : NotificationNotFoundException ajoutée (PATCH /notifications/{id}/read sur un id inconnu)
+    // SCRUM-27 : FavoriteNotFoundException ajoutée (DELETE d'un favori inconnu)
     @ExceptionHandler({UserNotFoundException.class, AsteroidNotFoundException.class,
-                       NotificationNotFoundException.class})
+                       NotificationNotFoundException.class, FavoriteNotFoundException.class})
     public ResponseEntity<ErrorResponse> handleNotFound(RuntimeException ex) {
         return build(HttpStatus.NOT_FOUND, ex.getMessage());
     }
@@ -45,8 +48,9 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
-    @ExceptionHandler(EmailAlreadyUsedException.class)
-    public ResponseEntity<ErrorResponse> handleEmailAlreadyUsed(EmailAlreadyUsedException ex) {
+    // SCRUM-27 : FavoriteAlreadyExistsException ajoutée (doublon de favori pour une date donnée)
+    @ExceptionHandler({EmailAlreadyUsedException.class, FavoriteAlreadyExistsException.class})
+    public ResponseEntity<ErrorResponse> handleConflict(RuntimeException ex) {
         return build(HttpStatus.CONFLICT, ex.getMessage());
     }
 
