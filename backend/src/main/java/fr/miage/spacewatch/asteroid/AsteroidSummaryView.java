@@ -10,7 +10,7 @@ public record AsteroidSummaryView(
         double diameterMinKm,
         double diameterMaxKm) {
 
-    static AsteroidSummaryView from(AsteroidEntity a) {
+    public static AsteroidSummaryView from(AsteroidEntity a) {
         return new AsteroidSummaryView(
                 a.getId(),
                 a.getName(),
