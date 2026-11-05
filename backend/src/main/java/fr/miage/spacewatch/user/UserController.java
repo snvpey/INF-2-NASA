@@ -21,14 +21,16 @@ import jakarta.validation.Valid;
 public class UserController {
 
     private final UserService userService;
+    private final UserRegistrationService userRegistrationService;
 
-    public UserController(UserService userService) {
+    public UserController(UserService userService, UserRegistrationService userRegistrationService) {
         this.userService = userService;
+        this.userRegistrationService = userRegistrationService;
     }
 
     @PostMapping
     public ResponseEntity<UserView> create(@Valid @RequestBody UserRequest request) {
-        UserView created = userService.create(request);
+        UserView created = userRegistrationService.register(request);   // création + USER_CREATED après commit
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")
                 .buildAndExpand(created.id())
