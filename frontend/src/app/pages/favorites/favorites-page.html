@@ -1,0 +1,50 @@
+<div class="page">
+  <div class="title-row">
+    <div>
+      <h1>Favoris</h1>
+      <p class="sub">
+        @if (currentUser.current(); as user) {
+          {{ favorites().length }} photo(s) gardée(s) par {{ user.name }}.
+        } @else {
+          Les photos du jour gardées par l'utilisateur courant.
+        }
+      </p>
+    </div>
+    <div class="actions"><a class="btn" routerLink="/apod">Photo du jour</a></div>
+  </div>
+
+  @if (currentUser.currentId() === null) {
+    <section class="panel">
+      <div class="empty">Choisis un utilisateur courant dans le menu pour voir ses favoris.</div>
+    </section>
+  } @else if (loading()) {
+    <section class="panel"><div class="empty" role="status">Chargement…</div></section>
+  } @else if (failed()) {
+    <section class="panel"><div class="empty">Les favoris n'ont pas pu être chargés.</div></section>
+  } @else if (!favorites().length) {
+    <section class="panel">
+      <div class="empty">Aucun favori. Sur la photo du jour, choisis « Ajouter aux favoris ».</div>
+    </section>
+  } @else {
+    <div class="thumbs">
+      @for (f of favorites(); track f.id) {
+        <article class="thumb">
+          <div class="media">
+            @if (f.mediaType === 'image') {
+              <img [src]="f.imageUrl" [alt]="f.title" loading="lazy" />
+            } @else {
+              <span>Vidéo</span>
+            }
+          </div>
+          <div class="cap">
+            <div>
+              <b>{{ f.title }}</b>
+              <span>{{ f.apodDate | date: 'd MMMM y' }}</span>
+            </div>
+            <button class="link neg" type="button" (click)="remove(f)">Retirer</button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</div>

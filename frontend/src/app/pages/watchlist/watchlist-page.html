@@ -1,0 +1,64 @@
+<div class="page">
+  <div class="title-row">
+    <div>
+      <h1>Watchlist</h1>
+      <p class="sub">
+        @if (currentUser.current(); as user) {
+          {{ items().length }} astéroïde(s) suivi(s) par {{ user.name }}.
+        } @else {
+          Les astéroïdes suivis par l'utilisateur courant.
+        }
+      </p>
+    </div>
+    <div class="actions"><a class="btn" routerLink="/asteroids">Parcourir les astéroïdes</a></div>
+  </div>
+
+  <section class="panel" aria-label="Astéroïdes suivis">
+    @if (currentUser.currentId() === null) {
+      <div class="empty">Choisis un utilisateur courant dans le menu pour voir sa watchlist.</div>
+    } @else if (loading()) {
+      <div class="empty" role="status">Chargement…</div>
+    } @else if (failed()) {
+      <div class="empty">La watchlist n'a pas pu être chargée.</div>
+    } @else if (!items().length) {
+      <div class="empty">
+        Aucun astéroïde suivi. Ouvre un astéroïde et choisis « Ajouter à ma watchlist ».
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nom</th>
+              <th class="n">Diamètre estimé</th>
+              <th>Statut</th>
+              <th class="n"></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of items(); track a.id) {
+              <tr>
+                <td><a class="name" [routerLink]="['/asteroids', a.id]">{{ a.name }}</a></td>
+                <td class="n num">
+                  {{ a.diameterMinKm * 1000 | number: '1.0-0' }}–{{
+                    a.diameterMaxKm * 1000 | number: '1.0-0'
+                  }}<span class="unit">m</span>
+                </td>
+                <td>
+                  @if (a.hazardous) {
+                    <span class="pill neg">Dangereux</span>
+                  } @else {
+                    <span class="dash">—</span>
+                  }
+                </td>
+                <td class="n">
+                  <button class="link neg" type="button" (click)="remove(a)">Retirer</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

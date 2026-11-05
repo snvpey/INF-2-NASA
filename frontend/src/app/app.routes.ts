@@ -26,8 +26,16 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/asteroids/asteroid-detail-page').then((m) => m.AsteroidDetailPage),
   },
-  { path: 'watchlist', title: 'Watchlist', loadComponent: todo },
-  { path: 'favorites', title: 'Favoris', loadComponent: todo },
+  {
+    path: 'watchlist',
+    title: 'Watchlist',
+    loadComponent: () => import('./pages/watchlist/watchlist-page').then((m) => m.WatchlistPage),
+  },
+  {
+    path: 'favorites',
+    title: 'Favoris',
+    loadComponent: () => import('./pages/favorites/favorites-page').then((m) => m.FavoritesPage),
+  },
   { path: 'notifications', title: 'Notifications', loadComponent: todo },
   { path: 'audit', title: "Journal d'audit", loadComponent: todo },
   { path: '**', redirectTo: 'asteroids' },
