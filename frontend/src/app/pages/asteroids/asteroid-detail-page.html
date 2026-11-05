@@ -1,0 +1,167 @@
+<div class="page">
+  @if (asteroid(); as a) {
+    <div class="title-row">
+      <div>
+        <a class="crumb" routerLink="/asteroids">← Astéroïdes</a>
+        <h1>{{ a.name }}</h1>
+        @if (nextApproach(); as c) {
+          <p class="sub">
+            {{ c.approachDate >= today ? 'Prochain passage' : 'Dernier passage' }} le
+            {{ c.approachDate | date: 'd MMMM y' }} à
+            <strong>{{ c.missDistanceLunar | number: '1.2-2' }} distances lunaires</strong>, à
+            {{ c.velocityKmh | number: '1.0-0' }} km/h.
+          </p>
+        } @else {
+          <p class="sub">Aucun passage enregistré pour cet astéroïde.</p>
+        }
+      </div>
+      <div class="actions">
+        <a class="btn" [href]="a.nasaJplUrl" target="_blank" rel="noopener">Fiche JPL</a>
+        @if (watched()) {
+          <button class="btn" type="button" disabled>Dans ta watchlist</button>
+        } @else {
+          <button
+            class="btn primary"
+            type="button"
+            [disabled]="currentUser.currentId() === null"
+            [title]="currentUser.currentId() === null ? 'Choisis un utilisateur courant' : ''"
+            (click)="addToWatchlist()"
+          >
+            Ajouter à ma watchlist
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="grid">
+      <section class="panel span-4" aria-labelledby="carac-title">
+        <header><h2 id="carac-title">Caractéristiques</h2></header>
+        <dl class="kv">
+          <div>
+            <dt>Identifiant NASA</dt>
+            <dd class="num">{{ a.id }}</dd>
+          </div>
+          <div>
+            <dt>Diamètre estimé</dt>
+            <dd class="num">
+              {{ a.diameterMinKm * 1000 | number: '1.0-0' }}–{{
+                a.diameterMaxKm * 1000 | number: '1.0-0'
+              }}
+              m
+            </dd>
+          </div>
+          <div>
+            <dt>Magnitude absolue</dt>
+            <dd class="num">{{ a.absoluteMagnitude | number: '1.1-2' }}</dd>
+          </div>
+          <div>
+            <dt>Potentiellement dangereux</dt>
+            <dd>
+              @if (a.hazardous) {
+                <span class="pill neg">Oui</span>
+              } @else {
+                Non
+              }
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="panel span-8 strip" aria-labelledby="strip-title">
+        <header>
+          <div>
+            <h2 id="strip-title">Distance à la Terre, en distances lunaires</h2>
+            <span class="meta">1 distance lunaire = 384 400 km</span>
+          </div>
+        </header>
+        @if (a.closeApproaches.length) {
+          <svg
+            [attr.viewBox]="'0 0 ' + strip().width + ' 150'"
+            role="img"
+            [attr.aria-label]="'Passages de ' + a.name + ' entre 0 et ' + strip().max + ' distances lunaires'"
+          >
+            @for (t of strip().ticks; track t.value) {
+              <line [attr.x1]="t.x" [attr.x2]="t.x" [attr.y1]="strip().base" [attr.y2]="strip().base + 6" class="tick-line" />
+              <text class="tick" [attr.x]="t.x" [attr.y]="strip().base + 22" text-anchor="middle">
+                {{ t.value | number: '1.0-1' }}
+              </text>
+            }
+            <line [attr.x1]="strip().left" [attr.x2]="strip().right" [attr.y1]="strip().base" [attr.y2]="strip().base" class="axis" />
+            <circle [attr.cx]="strip().left" [attr.cy]="strip().base" r="7" class="earth" />
+            <text [attr.x]="strip().left" [attr.y]="strip().base + 40" text-anchor="middle" class="strong">Terre</text>
+            <line [attr.x1]="strip().moonX" [attr.x2]="strip().moonX" y1="16" [attr.y2]="strip().base" class="moon-line" />
+            <circle [attr.cx]="strip().moonX" [attr.cy]="strip().base" r="4" class="moon" />
+            <text [attr.x]="strip().moonX + 6" y="14">Lune</text>
+            @for (d of strip().dots; track $index) {
+              <g>
+                <line [attr.x1]="d.x" [attr.x2]="d.x" [attr.y1]="strip().base - 18" [attr.y2]="strip().base" class="stem" />
+                <circle [attr.cx]="d.x" [attr.cy]="strip().base - 24" r="6" [class.next]="d.next" class="dot">
+                  <title>{{ d.label }}</title>
+                </circle>
+              </g>
+            }
+          </svg>
+        } @else {
+          <div class="empty">Aucun passage enregistré.</div>
+        }
+      </section>
+
+      <section class="panel span-12" aria-labelledby="passages-title">
+        <header>
+          <div>
+            <h2 id="passages-title">Passages près de la Terre</h2>
+            <span class="meta">{{ a.closeApproaches.length }} en base</span>
+          </div>
+        </header>
+        @if (a.closeApproaches.length) {
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th class="n">Distance</th>
+                  <th class="n">En km</th>
+                  <th class="n">Vitesse</th>
+                  <th class="hide-phone">Corps</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (c of a.closeApproaches; track c.approachDate) {
+                  <tr>
+                    <td>
+                      {{ c.approachDate | date: 'd MMMM y' }}
+                      @if (c.approachDate >= today) {
+                        <span class="pill" style="margin-left: 8px">À venir</span>
+                      }
+                    </td>
+                    <td class="n num">{{ c.missDistanceLunar | number: '1.2-2' }}<span class="unit">DL</span></td>
+                    <td class="n num">{{ c.missDistanceKm | number: '1.0-0' }}<span class="unit">km</span></td>
+                    <td class="n num">{{ c.velocityKmh | number: '1.0-0' }}<span class="unit">km/h</span></td>
+                    <td class="hide-phone">{{ c.orbitingBody }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <div class="empty">Aucun passage enregistré.</div>
+        }
+      </section>
+    </div>
+  } @else if (notFound()) {
+    <div class="title-row">
+      <div>
+        <a class="crumb" routerLink="/asteroids">← Astéroïdes</a>
+        <h1>Astéroïde introuvable</h1>
+        <p class="sub">Aucun astéroïde avec l'identifiant {{ id() }} en base.</p>
+      </div>
+    </div>
+  } @else {
+    <div class="title-row">
+      <div>
+        <a class="crumb" routerLink="/asteroids">← Astéroïdes</a>
+        <h1>Chargement…</h1>
+      </div>
+    </div>
+  }
+</div>

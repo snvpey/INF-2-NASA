@@ -1,0 +1,157 @@
+<div class="page">
+  <div class="title-row">
+    <div>
+      <h1>Astéroïdes</h1>
+      <p class="sub">
+        Géocroiseurs importés depuis l'API NeoWs de la NASA. Ouvre un astéroïde pour voir ses
+        passages près de la Terre.
+      </p>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="label">En base</div>
+      <div class="value">{{ asteroids().length }}</div>
+      <div class="note">{{ onlyHazardous() ? 'filtrés : dangereux seulement' : 'tous' }}</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Potentiellement dangereux</div>
+      <div class="value">{{ hazardousCount() }}</div>
+      <div class="note">selon la NASA</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Le plus gros</div>
+      <div class="value">
+        @if (largest(); as a) {
+          {{ a.diameterMaxKm * 1000 | number: '1.0-0' }}<small>m max</small>
+        } @else {
+          <span class="dash">—</span>
+        }
+      </div>
+      <div class="note">{{ largest()?.name ?? 'aucun astéroïde' }}</div>
+    </div>
+  </div>
+
+  <section class="panel" aria-labelledby="sync-title">
+    <header>
+      <div>
+        <h2 id="sync-title">Synchroniser avec la NASA</h2>
+        <span class="meta">Importe les passages d'une période de 7 jours maximum.</span>
+      </div>
+    </header>
+    <form class="sync" (submit)="$event.preventDefault(); sync()">
+      <div class="field">
+        <label for="sync-start">Du</label>
+        <input
+          class="input"
+          id="sync-start"
+          type="date"
+          [value]="syncStart()"
+          (change)="syncStart.set($any($event.target).value)"
+        />
+      </div>
+      <div class="field">
+        <label for="sync-end">Au</label>
+        <input
+          class="input"
+          id="sync-end"
+          type="date"
+          aria-describedby="sync-error"
+          [value]="syncEnd()"
+          (change)="syncEnd.set($any($event.target).value)"
+        />
+      </div>
+      <button class="btn primary" type="submit" [disabled]="!!syncError() || syncing()">
+        {{ syncing() ? 'Synchronisation…' : 'Synchroniser' }}
+      </button>
+    </form>
+    @if (syncError(); as message) {
+      <p class="error" id="sync-error">{{ message }}</p>
+    }
+  </section>
+
+  <section class="panel" aria-labelledby="list-title">
+    <header>
+      <div>
+        <h2 id="list-title">Liste</h2>
+        <span class="meta">{{ sorted().length }} astéroïdes</span>
+      </div>
+      <label class="toggle">
+        <input
+          type="checkbox"
+          [checked]="onlyHazardous()"
+          (change)="toggleHazardous($any($event.target).checked)"
+        />
+        Potentiellement dangereux seulement
+      </label>
+    </header>
+
+    @if (loading() && !asteroids().length) {
+      <div class="empty" role="status">Chargement…</div>
+    } @else if (!sorted().length) {
+      <div class="empty">
+        {{
+          onlyHazardous()
+            ? 'Aucun astéroïde potentiellement dangereux en base.'
+            : 'Aucun astéroïde en base. Lance une synchronisation.'
+        }}
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>
+                <button type="button" [attr.aria-pressed]="sort().key === 'name'" (click)="sortBy('name')">
+                  Nom{{ sort().key === 'name' ? (sort().dir === 1 ? ' ↑' : ' ↓') : '' }}
+                </button>
+              </th>
+              <th class="n">
+                <button
+                  type="button"
+                  [attr.aria-pressed]="sort().key === 'diameter'"
+                  (click)="sortBy('diameter')"
+                >
+                  Diamètre estimé{{ sort().key === 'diameter' ? (sort().dir === 1 ? ' ↑' : ' ↓') : '' }}
+                </button>
+              </th>
+              <th class="n hide-phone">
+                <button
+                  type="button"
+                  [attr.aria-pressed]="sort().key === 'magnitude'"
+                  (click)="sortBy('magnitude')"
+                >
+                  Magnitude{{ sort().key === 'magnitude' ? (sort().dir === 1 ? ' ↑' : ' ↓') : '' }}
+                </button>
+              </th>
+              <th>Statut</th>
+              <th class="n">Détail</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of sorted(); track a.id) {
+              <tr>
+                <td><a class="name" [routerLink]="['/asteroids', a.id]">{{ a.name }}</a></td>
+                <td class="n num">
+                  {{ a.diameterMinKm * 1000 | number: '1.0-0' }}–{{
+                    a.diameterMaxKm * 1000 | number: '1.0-0'
+                  }}<span class="unit">m</span>
+                </td>
+                <td class="n num hide-phone">{{ a.absoluteMagnitude | number: '1.1-1' }}</td>
+                <td>
+                  @if (a.hazardous) {
+                    <span class="pill neg">Dangereux</span>
+                  } @else {
+                    <span class="dash">—</span>
+                  }
+                </td>
+                <td class="n"><a class="link" [routerLink]="['/asteroids', a.id]">Ouvrir</a></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>
