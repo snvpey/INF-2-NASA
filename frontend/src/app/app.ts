@@ -1,9 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import { CurrentUserService } from './core/current-user';
+import { NotificationFeed } from './core/notification-feed';
 import { Snackbar } from './core/snackbar';
+
+const BADGE_POLL_MS = 10_000;
 
 interface NavLink {
   path: string;
@@ -27,6 +31,7 @@ interface NavGroup {
 export class App implements OnInit {
   protected readonly currentUser = inject(CurrentUserService);
   protected readonly snackbar = inject(Snackbar);
+  protected readonly feed = inject(NotificationFeed);
   protected readonly menuOpen = signal(false);
 
   protected readonly nav: NavGroup[] = [
@@ -59,6 +64,8 @@ export class App implements OnInit {
     inject(Router)
       .events.pipe(filter((e) => e instanceof NavigationEnd))
       .subscribe(() => this.menuOpen.set(false));
+    // Badge « non lues » du menu, rafraîchi plus lentement que la page Notifications
+    this.feed.poll(BADGE_POLL_MS).pipe(takeUntilDestroyed()).subscribe();
   }
 
   ngOnInit(): void {

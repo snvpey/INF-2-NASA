@@ -1,8 +1,6 @@
 import { Routes } from '@angular/router';
 
 // Chaque écran est chargé à la demande (lazy loading).
-const todo = () => import('./pages/todo-page').then((m) => m.TodoPage);
-
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'asteroids' },
   {
@@ -36,7 +34,16 @@ export const routes: Routes = [
     title: 'Favoris',
     loadComponent: () => import('./pages/favorites/favorites-page').then((m) => m.FavoritesPage),
   },
-  { path: 'notifications', title: 'Notifications', loadComponent: todo },
-  { path: 'audit', title: "Journal d'audit", loadComponent: todo },
+  {
+    path: 'notifications',
+    title: 'Notifications',
+    loadComponent: () =>
+      import('./pages/notifications/notifications-page').then((m) => m.NotificationsPage),
+  },
+  {
+    path: 'audit',
+    title: "Journal d'audit",
+    loadComponent: () => import('./pages/audit/audit-page').then((m) => m.AuditPage),
+  },
   { path: '**', redirectTo: 'asteroids' },
 ];

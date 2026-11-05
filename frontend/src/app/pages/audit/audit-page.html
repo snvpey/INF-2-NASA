@@ -1,0 +1,57 @@
+<div class="page">
+  <div class="title-row">
+    <div>
+      <h1>Journal d'audit</h1>
+      <p class="sub">
+        @if (medianDelay() !== null) {
+          Délai médian entre l'événement et son traitement :
+          <strong>{{ medianDelay() | number: '1.0-0' }} ms</strong> sur {{ rows().length }}
+          événement(s). Le maximum est de {{ maxDelay() | number: '1.0-0' }} ms.
+        } @else {
+          Les événements JMS traités par le consumer, le plus récent en premier.
+        }
+      </p>
+    </div>
+    <div class="actions">
+      <button class="btn" type="button" (click)="load()" [disabled]="loading()">Actualiser</button>
+    </div>
+  </div>
+
+  <section class="panel" aria-label="Événements traités">
+    @if (loading() && !rows().length) {
+      <div class="empty" role="status">Chargement…</div>
+    } @else if (failed()) {
+      <div class="empty">Le journal d'audit n'a pas pu être chargé.</div>
+    } @else if (!rows().length) {
+      <div class="empty">Aucun événement traité pour l'instant. Crée un utilisateur pour en produire un.</div>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Événement</th>
+              <th>Utilisateur</th>
+              <th class="n hide-phone">Émis à</th>
+              <th class="n">Traité à</th>
+              <th class="n">Délai</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of rows(); track $index) {
+              <tr>
+                <td><span class="pill">{{ r.eventType }}</span></td>
+                <td>
+                  {{ r.userName ?? 'supprimé' }}
+                  <span class="num" style="color: var(--faint)">#{{ r.userId }}</span>
+                </td>
+                <td class="n num hide-phone">{{ r.occurredAt | date: 'dd/MM HH:mm:ss.SSS' }}</td>
+                <td class="n num">{{ r.processedAt | date: 'dd/MM HH:mm:ss.SSS' }}</td>
+                <td class="n num">{{ r.delay | number: '1.0-0' }}<span class="unit">ms</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

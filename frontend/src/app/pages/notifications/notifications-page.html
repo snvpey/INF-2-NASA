@@ -1,0 +1,59 @@
+<div class="page">
+  <div class="title-row">
+    <div>
+      <h1>Notifications</h1>
+      <p class="sub">
+        @if (currentUser.current(); as user) {
+          @if (feed.unread()) {
+            {{ feed.unread() }} non lue(s) pour {{ user.name }}.
+          } @else {
+            Tout est lu pour {{ user.name }}.
+          }
+        } @else {
+          Les notifications de l'utilisateur courant.
+        }
+      </p>
+    </div>
+    <div class="actions">
+      @if (currentUser.currentId() !== null) {
+        <span class="live" [class.off]="!feed.available()">
+          <i aria-hidden="true"></i>
+          @if (feed.available()) {
+            Actualisé à {{ feed.refreshedAt() | date: 'HH:mm:ss' }} · toutes les {{ pollSeconds }} s
+          } @else {
+            Notifications indisponibles, nouvel essai toutes les {{ pollSeconds }} s
+          }
+        </span>
+      }
+      @if (feed.unread()) {
+        <button class="btn" type="button" (click)="markAllRead()">Tout marquer comme lu</button>
+      }
+    </div>
+  </div>
+
+  <section class="panel" aria-label="Notifications">
+    @if (currentUser.currentId() === null) {
+      <div class="empty">Choisis un utilisateur courant dans le menu pour voir ses notifications.</div>
+    } @else if (!sorted().length) {
+      <div class="empty">
+        Aucune notification pour l'instant. Elles arrivent ici quelques secondes après chaque
+        événement.
+      </div>
+    } @else {
+      <ul class="feed" aria-live="polite">
+        @for (n of sorted(); track n.id) {
+          <li [class.read]="n.read">
+            <span class="dot" aria-hidden="true"></span>
+            <div>
+              <p class="msg">{{ n.message }}</p>
+              <p class="when">{{ n.createdAt | date: 'dd/MM/yyyy HH:mm:ss' }}</p>
+            </div>
+            @if (!n.read) {
+              <button class="link" type="button" (click)="markRead(n)">Marquer comme lu</button>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</div>

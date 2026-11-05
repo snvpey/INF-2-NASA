@@ -104,6 +104,18 @@
   }
 }
 
+.count {
+  margin-left: auto;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--negative);
+  color: #fff;
+  font: 11px/18px var(--mono);
+  text-align: center;
+}
+
 .side-foot {
   margin-top: auto;
   padding: 0 8px;
