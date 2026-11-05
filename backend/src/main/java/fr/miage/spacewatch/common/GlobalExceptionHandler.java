@@ -1,12 +1,7 @@
 package fr.miage.spacewatch.common;
 
-import fr.miage.spacewatch.apod.InvalidApodDateException;
-import fr.miage.spacewatch.asteroid.AsteroidNotFoundException;
-import fr.miage.spacewatch.asteroid.InvalidSyncRangeException;
-import fr.miage.spacewatch.nasa.NasaUnavailableException;
-import fr.miage.spacewatch.user.EmailAlreadyUsedException;
-import fr.miage.spacewatch.user.InvalidNameException;
-import fr.miage.spacewatch.user.UserNotFoundException;
+import java.util.stream.Collectors;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -14,7 +9,13 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.util.stream.Collectors;
+import fr.miage.spacewatch.apod.InvalidApodDateException;
+import fr.miage.spacewatch.asteroid.AsteroidNotFoundException;
+import fr.miage.spacewatch.asteroid.InvalidSyncRangeException;
+import fr.miage.spacewatch.nasa.NasaUnavailableException;
+import fr.miage.spacewatch.user.EmailAlreadyUsedException;
+import fr.miage.spacewatch.user.InvalidNameException;
+import fr.miage.spacewatch.user.UserNotFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -64,3 +65,11 @@ public class GlobalExceptionHandler {
                 .body(ErrorResponse.of(status.value(), status.getReasonPhrase(), message));
     }
 }
+
+
+/**
+curl "http://localhost:8080/asteroids?hazardous=true"
+curl "http://localhost:8080/asteroids?hazardous=false"
+curl "http://localhost:8080/asteroids/2465633"
+curl -i "http://localhost:8080/asteroids/0000"
+ */
