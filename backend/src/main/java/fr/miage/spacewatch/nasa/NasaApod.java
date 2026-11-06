@@ -1,8 +1,8 @@
 package fr.miage.spacewatch.nasa;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 import java.time.LocalDate;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 public record NasaApod(
         LocalDate date,
