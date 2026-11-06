@@ -1,6 +1,11 @@
 package fr.miage.spacewatch.nasa;
 
-import fr.miage.spacewatch.asteroid.AsteroidNotFoundException;
+import static org.assertj.core.api.Assertions.*;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.*;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.*;
+
+import java.time.LocalDate;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.restclient.test.autoconfigure.RestClientTest;
@@ -8,15 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 
-import java.time.LocalDate;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withResourceNotFound;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
+import fr.miage.spacewatch.asteroid.AsteroidNotFoundException;
 
 @RestClientTest(NasaClient.class)
 class NasaClientTest {
@@ -54,8 +51,8 @@ class NasaClientTest {
                           "estimated_diameter":{"kilometers":{"estimated_diameter_min":0.1,"estimated_diameter_max":0.2}},
                           "is_potentially_hazardous_asteroid":true,
                           "close_approach_data":[{"close_approach_date":"2026-10-22",
-                            "relative_velocity":{"kilometers_per_hour":"48024.3"},
-                            "miss_distance":{"kilometers":"5000000.5"},"orbiting_body":"Earth"}]}]}}
+                            "relative_velocityz":{"kilometers_per_hour":"48024.3"},
+                            "miss_distance":{"lunar":"2.5","kilometers":"5000000.5"},"orbiting_body":"Earth"}]}]}}
                         """, MediaType.APPLICATION_JSON));
 
         NasaNeoFeed feed = nasaClient.getNeoFeed(DAY, DAY.plusDays(1));
