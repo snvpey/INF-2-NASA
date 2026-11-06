@@ -1,5 +1,21 @@
 # SpaceWatch — Documentation
 
+## Diagramme de composants
+
+Ce diagramme suit une requête, du contrôleur REST jusqu'au traitement asynchrone de l'événement. Les étapes 1 à 11 (en bleu) se déroulent pendant la requête `POST /users`. Les étapes 12 à 15 (en orange) sont traitées à part par le consommateur JMS. Les composants en jaune portent un design pattern.
+
+![Diagramme de composants de SpaceWatch](component-diagram.png)
+
+Source : [`component-diagram.puml`](component-diagram.puml).
+
+## Modèle de données
+
+Tables et colonnes générées par Hibernate, avec l'entité JPA de chaque table.
+
+![Modèle de données de SpaceWatch](data-model.png)
+
+Source : [`data-model.puml`](data-model.puml).
+
 ## Choix hors cours
 
 ### Messages JMS en JSON (SCRUM-29)

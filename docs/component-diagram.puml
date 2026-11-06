@@ -1,0 +1,172 @@
+@startuml component-diagram
+' Diagramme de composants global de SpaceWatch.
+' Bleu : création d'un utilisateur pendant la requête HTTP (étapes 1 à 11).
+' Orange : traitement asynchrone du message par le consommateur JMS (étapes 12 à 15).
+' Gris : autres dépendances injectées entre composants.
+' Le détail des tables citées est dans data-model.puml.
+' Une flèche écrite « A <-- B » va de B vers A : ce sens d'écriture sert seulement à garder
+' les services à gauche de la messagerie sur le dessin.
+
+left to right direction
+
+!$SYNC = "#1F5FBF,bold"
+!$RETURN = "#1F5FBF,bold,dashed"
+!$ASYNC = "#C2410C,bold"
+!$DEP = "#B8B8B8"
+!$S = "<color:#1F5FBF>"
+!$A = "<color:#C2410C>"
+
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam nodesep 16
+skinparam ranksep 75
+skinparam ArrowColor #B8B8B8
+skinparam ArrowFontSize 13
+skinparam package {
+  FontStyle bold
+}
+skinparam component {
+  BackgroundColor white
+  BorderColor #777777
+  BackgroundColor<<Pattern: Event Message>> #FFF3C4
+  BackgroundColor<<Pattern: Content Enricher>> #FFF3C4
+  BackgroundColor<<Pattern: Event-driven Consumer>> #FFF3C4
+  BackgroundColor<<Pattern: Message Translator>> #FFF3C4
+  BackgroundColor<<Pattern: Lazy Load>> #FFF3C4
+  BackgroundColor<<Pattern: Embedded Value>> #FFF3C4
+}
+
+component "Front Angular\n(port 4200)" as Front
+cloud "API NASA\n(api.nasa.gov)" as NasaApi
+database "H2 (fichier)\n./data/spacewatch" as Database
+
+rectangle "Application Spring Boot spacewatch (port 8080)" {
+
+  package "Contrôleurs REST" as Controllers {
+    component UserController
+    component NotificationController
+    component AuditController
+    component ApodController
+    component FavoriteController
+    component WatchlistController
+    component AsteroidController
+    component "GlobalExceptionHandler\n(exceptions vers codes HTTP)" as GlobalExceptionHandler
+  }
+
+  package "Services métier" as Services {
+    component UserRegistrationService
+    component UserService
+    component NotificationService
+    component AuditService
+    component ApodService
+    component FavoriteService
+    component WatchlistService
+    component AsteroidService
+    component AsteroidSyncService
+    component NasaImportRunner
+    component NasaClient
+    component NeoMapper <<Pattern: Message Translator>>
+  }
+
+  package "Messagerie JMS" as Messaging {
+    component UserEventEnricher <<Pattern: Content Enricher>>
+    component "UserEventPublisher\n(producteur JMS)" as UserEventPublisher <<Pattern: Event Message>>
+    component UserCreatedEvent <<Pattern: Event Message>>
+    component "UserEventsListener\n(consommateur JMS)" as UserEventsListener <<Pattern: Event-driven Consumer>> <<Pattern: Message Filter>>
+  }
+
+  node "Broker Apache Artemis (embarqué)" as Broker {
+    queue "user.events" as UserEventsQueue
+  }
+
+  package "Repositories Spring Data JPA" as Repositories {
+    component UserRepository
+    component NotificationRepository
+    component AuditLogRepository
+    component FavoriteRepository
+    component AsteroidRepository
+    component CloseApproachRepository
+  }
+
+  package "Entités JPA (couche de persistance)" as Entities {
+    component "UserEntity\n(app_users, user_watchlist)" as UserEntity
+    component "NotificationEntity\n(notifications)" as NotificationEntity
+    component "AuditLogEntity\n(audit_log)" as AuditLogEntity
+    component "FavoriteEntity\n(favorites)" as FavoriteEntity
+    component "AsteroidEntity\n(asteroids)" as AsteroidEntity <<Pattern: Lazy Load>>
+    component "CloseApproach\n(close_approach)" as CloseApproach
+    component EstimatedDiameter <<Pattern: Embedded Value>>
+    component MissDistance <<Pattern: Embedded Value>>
+  }
+}
+
+' --- Flux de création d'un utilisateur : partie synchrone ---
+Front -[$SYNC]-> UserController : "$S**1.** POST /users"
+UserController -[$SYNC]-> UserRegistrationService : "$S**2.** register()"
+UserRegistrationService -[$SYNC]-> UserService : "$S**3.** create()"
+UserService -[$SYNC]-> UserRepository : "$S**4.** save() app_users"
+UserRegistrationService -[$SYNC]-> UserEventEnricher : "$S**5.** enrich()"
+ApodService <-[$SYNC]- UserEventEnricher : "$S**6.** todayTitleOrNull()"
+ApodService -[$SYNC]-> NasaClient : "$S**7.** getApod()"
+NasaClient -[$SYNC]-> NasaApi : "$S**8.** GET /planetary/apod"
+UserRegistrationService -[$SYNC]-> UserEventPublisher : "$S**9.** publish()"
+UserEventPublisher -[$SYNC]-> UserEventsQueue : "$S**10.** convertAndSend() en JSON"
+Front <-[$RETURN]- UserController : "$S**11.** 201 Created"
+
+' --- Flux de création d'un utilisateur : partie asynchrone ---
+UserEventsQueue -[$ASYNC]-> UserEventsListener : "$A**12.** livraison @JmsListener"
+UserEventsListener -[$ASYNC]-> AuditLogRepository : "$A**13.** save() audit_log"
+NotificationService <-[$ASYNC]- UserEventsListener : "$A**14.** create()"
+NotificationService -[$ASYNC]-> NotificationRepository : "$A**15.** save() notifications"
+
+' --- Autres dépendances entre composants ---
+Front -[$DEP]-> NotificationController
+Front -[$DEP]-> AuditController
+Front -[$DEP]-> ApodController
+Front -[$DEP]-> FavoriteController
+Front -[$DEP]-> WatchlistController
+Front -[$DEP]-> AsteroidController
+UserController -[$DEP]-> UserService
+NotificationController -[$DEP]-> NotificationService
+AuditController -[$DEP]-> AuditService
+ApodController -[$DEP]-> ApodService
+FavoriteController -[$DEP]-> FavoriteService
+WatchlistController -[$DEP]-> WatchlistService
+AsteroidController -[$DEP]-> AsteroidService
+AsteroidController -[$DEP]-> AsteroidSyncService
+
+NotificationService -[$DEP]-> UserRepository
+AuditService -[$DEP]-> AuditLogRepository
+FavoriteService -[$DEP]-> FavoriteRepository
+FavoriteService -[$DEP]-> UserRepository
+FavoriteService -[$DEP]-> ApodService
+WatchlistService -[$DEP]-> UserRepository
+WatchlistService -[$DEP]-> AsteroidRepository
+AsteroidService -[$DEP]-> AsteroidRepository
+AsteroidSyncService -[$DEP]-> NasaClient
+AsteroidSyncService -[$DEP]-> AsteroidRepository
+AsteroidSyncService -[$DEP]-> NeoMapper
+NasaImportRunner -[$DEP]-> AsteroidSyncService
+NasaImportRunner -[$DEP]-> AsteroidRepository
+
+UserEventPublisher .[$DEP].> UserCreatedEvent
+UserEventsListener .[$DEP].> UserCreatedEvent
+
+UserRepository -[$DEP]-> UserEntity
+NotificationRepository -[$DEP]-> NotificationEntity
+AuditLogRepository -[$DEP]-> AuditLogEntity
+FavoriteRepository -[$DEP]-> FavoriteEntity
+AsteroidRepository -[$DEP]-> AsteroidEntity
+CloseApproachRepository -[$DEP]-> CloseApproach
+AsteroidEntity -[$DEP]-> EstimatedDiameter
+CloseApproach -[$DEP]-> MissDistance
+Entities -[$DEP]-> Database : "JPA / Hibernate"
+
+legend right
+  <color:#1F5FBF>**Bleu**</color> : requête HTTP, de 1 à 11
+  <color:#C2410C>**Orange**</color> : traitement asynchrone, de 12 à 15
+  **Gris** : autres dépendances
+  **Jaune** : composant portant un design pattern
+endlegend
+
+@enduml

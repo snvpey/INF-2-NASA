@@ -1,0 +1,127 @@
+@startuml data-model
+' Modèle de données de SpaceWatch : tables et colonnes telles que générées par Hibernate.
+' Le stéréotype de chaque table donne son entité JPA, présente aussi dans component-diagram.puml.
+' Les paquets reprennent les modules du code et les patterns ont le même nom dans les deux diagrammes.
+
+hide circle
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 70
+skinparam ranksep 70
+skinparam class {
+  BackgroundColor white
+  BorderColor #999999
+  ArrowColor #333333
+}
+skinparam package {
+  FontStyle bold
+}
+
+package "Utilisateurs" {
+  entity "app_users" as app_users <<UserEntity>> {
+    * id : BIGINT <<PK, identity>>
+    --
+    * name : VARCHAR
+    * email : VARCHAR <<UQ>>
+    * created_at : TIMESTAMP TZ
+  }
+
+  entity "notifications" as notifications <<NotificationEntity>> {
+    * id : BIGINT <<PK, identity>>
+    --
+    * user_id : BIGINT <<FK>>
+    * message : VARCHAR
+    * is_read : BOOLEAN
+    * created_at : TIMESTAMP TZ
+  }
+
+  entity "favorites" as favorites <<FavoriteEntity>> {
+    * id : BIGINT <<PK, identity>>
+    --
+    * user_id : BIGINT <<FK, UQ¹>>
+    * apod_date : DATE <<UQ¹>>
+    * title : VARCHAR
+    * image_url : VARCHAR
+    * media_type : VARCHAR
+    * saved_at : TIMESTAMP TZ
+  }
+}
+
+package "Audit" {
+  entity "audit_log" as audit_log <<AuditLogEntity>> {
+    * id : BIGINT <<PK, identity>>
+    --
+    * event_type : VARCHAR
+    * payload : VARCHAR(2000) <<JSON>>
+    * user_id : BIGINT <<sans FK>>
+    * occurred_at : TIMESTAMP TZ
+    * processed_at : TIMESTAMP TZ
+  }
+}
+
+package "Watchlist" {
+  entity "user_watchlist" as user_watchlist <<jointure de UserEntity>> {
+    * user_id : BIGINT <<PK, FK>>
+    * asteroid_id : VARCHAR <<PK, FK>>
+  }
+}
+
+package "Astéroïdes" {
+  entity "asteroids" as asteroids <<AsteroidEntity>> {
+    * id : VARCHAR <<PK, id NASA>>
+    --
+    * name : VARCHAR
+    nasa_jpl_url : VARCHAR
+    absolute_magnitude_h : FLOAT(53)
+    potentially_hazardous : BOOLEAN
+    estimated_diameter_km_min : FLOAT(53) <<EV>>
+    estimated_diameter_km_max : FLOAT(53) <<EV>>
+  }
+
+  entity "close_approach" as close_approach <<CloseApproach>> {
+    * id : BIGINT <<PK, identity>>
+    --
+    * asteroid_id : VARCHAR <<FK>>
+    * approach_date : DATE
+    velocity_kmh : FLOAT(53)
+    orbiting_body : VARCHAR
+    miss_distance_km : FLOAT(53) <<EV>>
+    miss_distance_lunar : FLOAT(53) <<EV>>
+  }
+}
+
+app_users ||--o{ notifications : "1 → N"
+app_users ||--o{ favorites : "1 → N"
+app_users ||--o{ user_watchlist
+asteroids ||--o{ user_watchlist
+asteroids ||--o{ close_approach : "1 → N (LAZY)"
+app_users .. audit_log : "user_id sans FK"
+
+note bottom of favorites
+  ¹ unique (user_id, apod_date)
+  → 409 si doublon
+end note
+
+note bottom of audit_log
+  Pattern : Event-driven Consumer. Table écrite par UserEventsListener.
+  occurred_at = création de l'utilisateur, processed_at = traitement du message.
+end note
+
+note top of asteroids
+  Pattern : Embedded Value
+  EV = @Embedded EstimatedDiameter
+end note
+
+note bottom of close_approach
+  Pattern : Embedded Value
+  EV = @Embedded MissDistance
+  Pattern : Lazy Load
+  AsteroidEntity.closeApproaches chargé au premier accès
+end note
+
+legend right
+  PK clé primaire · FK clé étrangère · UQ unique
+  * NOT NULL · EV colonne issue d'un @Embedded
+endlegend
+
+@enduml
