@@ -31,7 +31,7 @@ public class WatchlistService {
 
     // Astéroïdes suivis, triés par nom (un Set n'a pas d'ordre : sans tri, l'ordre changerait
     // d'un appel à l'autre côté front).
-    // Les DTO sont construits DANS la transaction : la watchlist est LAZY, la lire après
+    // Les DTO sont construits dans la transaction : la lire après
     // la fermeture de la session lèverait une LazyInitializationException (voir AsteroidService).
     @Transactional(readOnly = true)
     public List<AsteroidSummaryView> findByUser(Long userId) {

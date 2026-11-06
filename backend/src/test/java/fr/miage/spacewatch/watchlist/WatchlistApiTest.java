@@ -52,8 +52,8 @@ class WatchlistApiTest {
         userId = userRepository.save(new UserEntity("Alice", uniqueEmail())).getId();
     }
 
-    // On supprime l'utilisateur AVANT les astéroïdes : ses lignes de user_watchlist partent avec lui,
-    // sinon la clé étrangère empêcherait de supprimer les astéroïdes (et AsteroidSyncTest.deleteAll()).
+    // supprime l'utilisateur avant les astéroïdes : ses lignes de user_watchlist partent avec lui,
+    // sinon la clé étrangère empêcherait de supprimer les astéroïdes.
     // deleteById ne fait rien si la ligne a déjà été supprimée par le test.
     @AfterEach
     void tearDown() {
@@ -83,12 +83,12 @@ class WatchlistApiTest {
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].id").value(CERES))
                 .andExpect(jsonPath("$[0].name").value("Test Ceres"))
-                .andExpect(jsonPath("$[0].closeApproaches").doesNotExist());   // vue résumée
+                .andExpect(jsonPath("$[0].closeApproaches").doesNotExist());
     }
 
     @Test
     void watchlist_estTrieeParNom() throws Exception {
-        // Ajout dans le désordre (Vesta puis Ceres) : la réponse est quand même triée par nom
+        // Ajout dans le désordre : la réponse est quand même triée par nom
         mockMvc.perform(post("/users/{id}/watchlist/{asteroidId}", userId, VESTA))
                 .andExpect(status().isCreated());
         mockMvc.perform(post("/users/{id}/watchlist/{asteroidId}", userId, CERES))
@@ -131,7 +131,7 @@ class WatchlistApiTest {
                 .andExpect(status().isNotFound());
     }
 
-    // Critère d'acceptation : supprimer un utilisateur nettoie aussi sa watchlist
+    // Supprimer un utilisateur nettoie aussi sa watchlist
     @Test
     void supprimerUtilisateur_nettoieSaWatchlist() throws Exception {
         mockMvc.perform(post("/users/{id}/watchlist/{asteroidId}", userId, CERES))
@@ -140,9 +140,9 @@ class WatchlistApiTest {
         mockMvc.perform(delete("/users/{id}", userId))
                 .andExpect(status().isNoContent());
 
-        // L'astéroïde reste en base (il n'appartient pas à l'utilisateur)...
+        // L'astéroïde reste en base sans appartenance
         assertThat(asteroidRepository.existsById(CERES)).isTrue();
-        // ... et on peut le supprimer : s'il restait une ligne dans user_watchlist qui le référence,
+        // et on peut le supprimer : s'il restait une ligne dans user_watchlist qui le référence,
         // la clé étrangère ferait échouer cette suppression
         assertThatCode(() -> asteroidRepository.deleteById(CERES)).doesNotThrowAnyException();
     }
