@@ -1,20 +1,19 @@
 package fr.miage.spacewatch.apod;
 
-import fr.miage.spacewatch.nasa.NasaClient;
-import fr.miage.spacewatch.nasa.NasaUnavailableException;
+import static org.assertj.core.api.Assertions.*;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.*;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.*;
+
+import java.time.LocalDate;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.restclient.test.autoconfigure.RestClientTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 
-import java.time.LocalDate;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
+import fr.miage.spacewatch.nasa.NasaClient;
+import fr.miage.spacewatch.nasa.NasaUnavailableException;
 
 // Même principe que NasaClientTest : MockRestServiceServer joue le rôle de l'API NASA,
 // aucun vrai appel réseau. On charge en plus ApodService pour tester sa logique.
