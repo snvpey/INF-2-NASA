@@ -39,7 +39,7 @@ public class UserEntity {
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
     
-    // SCRUM-28 : notifications de l'utilisateur. La clé étrangère user_id est dans la table
+    // SCRUM-28 : notifications du user. La clé étrangère user_id est dans la table
     // notifications (mappedBy = "user" : c'est NotificationEntity.user qui porte la relation).
     // cascade ALL + orphanRemoval : supprimer l'utilisateur supprime aussi ses notifications,
     // sinon la base refuserait de supprimer un utilisateur encore référencé par une notification.
