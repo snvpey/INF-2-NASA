@@ -2,7 +2,17 @@ import { Routes } from '@angular/router';
 
 // Chaque écran est chargé à la demande (lazy loading).
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'asteroids' },
+  {
+    path: '',
+    pathMatch: 'full',
+    title: 'SpaceWatch',
+    loadComponent: () => import('./pages/home/home-page').then((m) => m.HomePage),
+  },
+  {
+    path: 'login',
+    title: 'Connexion',
+    loadComponent: () => import('./pages/login/login-page').then((m) => m.LoginPage),
+  },
   {
     path: 'users',
     title: 'Utilisateurs',
@@ -45,5 +55,5 @@ export const routes: Routes = [
     title: "Journal d'audit",
     loadComponent: () => import('./pages/audit/audit-page').then((m) => m.AuditPage),
   },
-  { path: '**', redirectTo: 'asteroids' },
+  { path: '**', redirectTo: '' },
 ];

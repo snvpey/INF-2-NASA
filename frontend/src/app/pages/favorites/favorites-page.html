@@ -15,20 +15,37 @@
 
   @if (currentUser.currentId() === null) {
     <section class="panel">
-      <div class="empty">Choisis un utilisateur courant dans le menu pour voir ses favoris.</div>
+      <app-stacked-empty-state
+        icon="heart"
+        title="Connecte-toi pour voir tes favoris"
+        description="Les favoris sont rangés par compte. Choisis un compte pour retrouver tes photos."
+      >
+        <a class="btn primary" routerLink="/login" [queryParams]="{ returnUrl: '/favorites' }">Se connecter</a>
+      </app-stacked-empty-state>
     </section>
   } @else if (loading()) {
-    <section class="panel"><div class="empty" role="status">Chargement…</div></section>
+    <section class="panel">
+      <app-ai-loader
+        [steps]="['Connexion au back SpaceWatch', 'Lecture de tes favoris', 'Chargement des miniatures']"
+        [logs]="['GET /users/' + currentUser.currentId() + '/favorites']"
+      />
+    </section>
   } @else if (failed()) {
     <section class="panel"><div class="empty">Les favoris n'ont pas pu être chargés.</div></section>
   } @else if (!favorites().length) {
     <section class="panel">
-      <div class="empty">Aucun favori. Sur la photo du jour, choisis « Ajouter aux favoris ».</div>
+      <app-stacked-empty-state
+        icon="heart"
+        title="Aucun favori pour l'instant"
+        description="Sur la photo du jour, choisis « Ajouter aux favoris » : elle apparaîtra ici."
+      >
+        <a class="btn primary" routerLink="/apod">Voir la photo du jour</a>
+      </app-stacked-empty-state>
     </section>
   } @else {
     <div class="thumbs">
-      @for (f of favorites(); track f.id) {
-        <article class="thumb">
+      @for (f of favorites(); track f.id; let i = $index) {
+        <article class="thumb" [style.--i]="i">
           <div class="media">
             @if (f.mediaType === 'image') {
               <img [src]="f.imageUrl" [alt]="f.title" loading="lazy" />

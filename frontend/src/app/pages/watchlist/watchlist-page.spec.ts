@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { CurrentUserService } from '../../core/current-user';
 import { WatchlistPage } from './watchlist-page';
+import { answerConfirm } from '../../ui/confirm-dialog.testing';
 
 describe('WatchlistPage', () => {
   const api = environment.apiUrl;
@@ -31,7 +32,7 @@ describe('WatchlistPage', () => {
   it("demande de choisir un utilisateur s'il n'y en a pas", async () => {
     const fixture = await render(null);
     http.expectNone(() => true);
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Choisis un utilisateur courant');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Connecte-toi pour voir ta watchlist');
   });
 
   it('liste les astéroïdes suivis et met à jour la liste après un retrait', async () => {
@@ -42,6 +43,7 @@ describe('WatchlistPage', () => {
     expect(el.querySelector('a.name')?.getAttribute('href')).toBe('/asteroids/54402267');
 
     el.querySelector<HTMLButtonElement>('.link.neg')!.click();
+    await answerConfirm();
     http
       .expectOne({ method: 'DELETE', url: `${api}/users/4/watchlist/54402267` })
       .flush(null, { status: 204, statusText: 'No Content' });

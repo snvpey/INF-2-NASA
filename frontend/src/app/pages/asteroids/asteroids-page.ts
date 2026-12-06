@@ -4,7 +4,14 @@ import { RouterLink } from '@angular/router';
 import { AsteroidApi } from '../../core/api';
 import { AsteroidSummary } from '../../core/models';
 import { Snackbar } from '../../core/snackbar';
+import { AiLoader } from '../../ui/ai-loader';
+import { AsteroidCarousel } from '../../ui/asteroid-carousel';
+import { Particles } from '../../ui/particles';
+import { StackedEmptyState } from '../../ui/stacked-empty-state';
 import { localIsoDate } from '../apod/apod-page';
+
+/** Nombre d'astéroïdes dans le carrousel « Les plus gros » */
+const CAROUSEL_SIZE = 10;
 
 /** Limite de la NASA (et du back) : 7 jours par synchronisation, bornes comprises */
 export const MAX_SYNC_DAYS = 7;
@@ -13,9 +20,12 @@ type SortKey = 'name' | 'diameter' | 'magnitude';
 
 @Component({
   selector: 'app-asteroids-page',
-  imports: [RouterLink, DecimalPipe],
+  imports: [RouterLink, DecimalPipe, AiLoader, AsteroidCarousel, Particles, StackedEmptyState],
   templateUrl: './asteroids-page.html',
   styles: `
+    .sync-loader {
+      margin: 16px 0 0;
+    }
     .kpis {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
@@ -68,6 +78,17 @@ export class AsteroidsPage implements OnInit {
       return (va > vb ? 1 : va < vb ? -1 : 0) * dir;
     });
   });
+  /** Carrousel : les plus grands diamètres, quel que soit le tri du tableau */
+  protected readonly biggest = computed(() =>
+    [...this.asteroids()]
+      .sort((a, b) => b.diameterMaxKm - a.diameterMaxKm)
+      .slice(0, CAROUSEL_SIZE),
+  );
+  protected readonly syncSteps = [
+    "Appel de l'API NeoWs",
+    'Lecture des passages jour par jour',
+    'Enregistrement en base',
+  ];
   protected readonly hazardousCount = computed(() => this.asteroids().filter((a) => a.hazardous).length);
   protected readonly largest = computed(() =>
     this.asteroids().reduce<AsteroidSummary | null>(

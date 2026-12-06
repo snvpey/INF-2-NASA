@@ -1,0 +1,232 @@
+.login {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  min-height: 100vh;
+  padding: 90px 16px 60px;
+  overflow: hidden;
+}
+
+.card {
+  position: relative;
+  width: min(400px, calc(100vw - 32px));
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  background: rgba(10, 10, 13, 0.82);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6);
+  // La hauteur suit le contenu de l'étape : c'est elle qui « respire » entre deux étapes
+  transition: height 0.5s var(--spring);
+  animation: card-in 0.6s var(--spring) both;
+}
+.inner {
+  padding: 28px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+  font: 500 12px var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  .logo {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+.step {
+  display: grid;
+  gap: 12px;
+  animation: step-in 0.45s var(--ease-out) both;
+  &.back {
+    animation-name: step-in-back;
+  }
+}
+h1 {
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.sub {
+  color: var(--muted);
+}
+
+.accounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.account {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 12px 0 4px;
+  border: 1px solid var(--control);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  cursor: pointer;
+  animation: rise 0.4s var(--ease-out) both;
+  animation-delay: calc(var(--i) * 50ms + 150ms);
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    transform 0.2s var(--spring);
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .nm {
+    font-weight: 500;
+    font-size: 12.5px;
+  }
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), #1d3f73);
+  color: #fff;
+  font: 500 11px var(--mono);
+  &.big {
+    width: 56px;
+    height: 56px;
+    font-size: 18px;
+    box-shadow: 0 0 0 6px rgba(74, 138, 214, 0.15);
+    animation: pop 0.5s var(--spring) both;
+  }
+}
+
+.or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--faint);
+  font: 11px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+}
+
+form {
+  display: grid;
+  gap: 8px;
+  label {
+    font-weight: 500;
+  }
+}
+.wide {
+  width: 100%;
+  height: 40px;
+  margin-top: 6px;
+}
+.error {
+  color: var(--negative);
+  font-size: var(--fs-small);
+  .link {
+    margin-left: 6px;
+  }
+}
+.chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.foot {
+  margin-top: 4px;
+  color: var(--faint);
+  font-size: var(--fs-small);
+  .link {
+    margin-left: 4px;
+  }
+}
+.skip {
+  position: relative;
+  color: var(--muted);
+  font: 11px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  &:hover {
+    color: var(--text);
+  }
+}
+
+// Deux classes pour rejouer l'animation à chaque erreur (on alterne de l'une à l'autre)
+.shake {
+  animation: shake 0.4s ease;
+  border-color: var(--negative);
+}
+.shake2 {
+  animation: shake-b 0.4s ease;
+  border-color: var(--negative);
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+}
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+    filter: blur(4px);
+  }
+}
+@keyframes step-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+    filter: blur(4px);
+  }
+}
+@keyframes pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+@keyframes shake-b {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}

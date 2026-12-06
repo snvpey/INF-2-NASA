@@ -4,13 +4,15 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NotificationFeed } from '../../core/notification-feed';
 import { CurrentUserService } from '../../core/current-user';
 import { AppNotification } from '../../core/models';
+import { RouterLink } from '@angular/router';
+import { StackedEmptyState } from '../../ui/stacked-empty-state';
 
 /** Fréquence du polling : la notification JMS apparaît environ 2 s après la création */
 export const NOTIFICATION_POLL_MS = 2000;
 
 @Component({
   selector: 'app-notifications-page',
-  imports: [DatePipe],
+  imports: [DatePipe, RouterLink, StackedEmptyState],
   templateUrl: './notifications-page.html',
   styleUrl: './notifications-page.scss',
 })

@@ -6,6 +6,8 @@ import { AsteroidApi, WatchlistApi } from '../../core/api';
 import { CurrentUserService } from '../../core/current-user';
 import { AsteroidDetail, CloseApproach } from '../../core/models';
 import { Snackbar } from '../../core/snackbar';
+import { AiLoader } from '../../ui/ai-loader';
+import { Particles } from '../../ui/particles';
 import { localIsoDate } from '../apod/apod-page';
 
 /** Bande « distance en distances lunaires » : géométrie du SVG */
@@ -13,7 +15,7 @@ const STRIP = { width: 1000, left: 40, right: 980, base: 96 };
 
 @Component({
   selector: 'app-asteroid-detail-page',
-  imports: [RouterLink, DatePipe, DecimalPipe],
+  imports: [RouterLink, DatePipe, DecimalPipe, AiLoader, Particles],
   templateUrl: './asteroid-detail-page.html',
   styleUrl: './asteroid-detail-page.scss',
 })

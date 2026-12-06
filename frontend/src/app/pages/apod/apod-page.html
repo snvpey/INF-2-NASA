@@ -22,9 +22,11 @@
     <section class="panel text" aria-live="polite">
       @if (loading()) {
         <p class="sub" role="status">Chargement de la photo du {{ date() | date: 'd MMMM y' }}…</p>
-        <span class="skeleton" style="width: 70%"></span>
-        <span class="skeleton"></span>
-        <span class="skeleton" style="width: 85%"></span>
+        <app-ai-loader
+          [steps]="['Appel de l’API APOD de la NASA', 'Téléchargement de l’image', 'Lecture de la description']"
+          [logs]="['GET /apod?date=' + date(), 'mediaType, url, hdurl', 'explanation, copyright']"
+          [stepMs]="1100"
+        />
       } @else if (error(); as message) {
         <h2>Photo indisponible</h2>
         <p class="explain">{{ message }}</p>
@@ -60,6 +62,7 @@
           <button
             class="btn primary"
             type="button"
+            appParticles
             [disabled]="!apod() || currentUser.currentId() === null"
             (click)="addFavorite()"
           >
@@ -68,7 +71,10 @@
         }
       </div>
       @if (currentUser.currentId() === null) {
-        <p class="hint">Choisis un utilisateur courant pour ajouter des favoris.</p>
+        <p class="hint">
+          <a class="link" routerLink="/login" [queryParams]="{ returnUrl: '/apod' }">Connecte-toi</a>
+          pour ajouter des favoris.
+        </p>
       }
     </section>
   </div>

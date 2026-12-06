@@ -7,24 +7,25 @@ import { UserApi } from '../../core/api';
 import { CurrentUserService } from '../../core/current-user';
 import { User } from '../../core/models';
 import { Snackbar } from '../../core/snackbar';
+import { ConfirmDialog } from '../../ui/confirm-dialog';
+import { Particles } from '../../ui/particles';
 
 // CRUD des utilisateurs. La liste est celle du sélecteur d'utilisateur courant :
 // après chaque modification on la recharge, et le sélecteur suit.
 @Component({
   selector: 'app-users-page',
-  imports: [ReactiveFormsModule, DatePipe],
+  imports: [ReactiveFormsModule, DatePipe, Particles],
   templateUrl: './users-page.html',
 })
 export class UsersPage implements OnInit {
   private readonly userApi = inject(UserApi);
   private readonly router = inject(Router);
   private readonly snackbar = inject(Snackbar);
+  private readonly confirm = inject(ConfirmDialog);
   protected readonly currentUser = inject(CurrentUserService);
 
   /** Utilisateur en cours de modification (null = création) */
   protected readonly editing = signal<User | null>(null);
-  /** Utilisateur dont on demande la confirmation de suppression */
-  protected readonly toDelete = signal<User | null>(null);
   protected readonly saving = signal(false);
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
@@ -81,11 +82,16 @@ export class UsersPage implements OnInit {
     });
   }
 
-  protected confirmDelete(): void {
-    const user = this.toDelete();
-    if (!user) return;
+  protected async askDelete(user: User): Promise<void> {
+    const ok = await this.confirm.ask({
+      title: `Supprimer ${user.name} ?`,
+      message:
+        "Ses favoris, sa watchlist et ses notifications seront supprimés. Le journal d'audit garde ses événements.",
+      confirmLabel: `Supprimer ${user.name}`,
+      danger: true,
+    });
+    if (!ok) return;
     this.userApi.delete(user.id).subscribe(() => {
-      this.toDelete.set(null);
       if (this.editing()?.id === user.id) this.cancel();
       this.snackbar.show(`${user.name} a été supprimé`);
       this.currentUser.refresh();

@@ -15,15 +15,28 @@
 
   <section class="panel" aria-label="Astéroïdes suivis">
     @if (currentUser.currentId() === null) {
-      <div class="empty">Choisis un utilisateur courant dans le menu pour voir sa watchlist.</div>
+      <app-stacked-empty-state
+        icon="eye"
+        title="Connecte-toi pour voir ta watchlist"
+        description="La watchlist est rangée par compte. Choisis un compte pour retrouver les astéroïdes suivis."
+      >
+        <a class="btn primary" routerLink="/login" [queryParams]="{ returnUrl: '/watchlist' }">Se connecter</a>
+      </app-stacked-empty-state>
     } @else if (loading()) {
-      <div class="empty" role="status">Chargement…</div>
+      <app-ai-loader
+        [steps]="['Connexion au back SpaceWatch', 'Lecture de ta watchlist', 'Mise en forme']"
+        [logs]="['GET /users/' + currentUser.currentId() + '/watchlist']"
+      />
     } @else if (failed()) {
       <div class="empty">La watchlist n'a pas pu être chargée.</div>
     } @else if (!items().length) {
-      <div class="empty">
-        Aucun astéroïde suivi. Ouvre un astéroïde et choisis « Ajouter à ma watchlist ».
-      </div>
+      <app-stacked-empty-state
+        icon="eye"
+        title="Aucun astéroïde suivi"
+        description="Ouvre un astéroïde et choisis « Ajouter à ma watchlist » pour le suivre ici."
+      >
+        <a class="btn primary" routerLink="/asteroids">Parcourir les astéroïdes</a>
+      </app-stacked-empty-state>
     } @else {
       <div class="table-wrap">
         <table>

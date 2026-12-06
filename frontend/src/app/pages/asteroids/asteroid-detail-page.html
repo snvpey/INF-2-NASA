@@ -23,6 +23,7 @@
           <button
             class="btn primary"
             type="button"
+            appParticles
             [disabled]="currentUser.currentId() === null"
             [title]="currentUser.currentId() === null ? 'Choisis un utilisateur courant' : ''"
             (click)="addToWatchlist()"
@@ -163,5 +164,9 @@
         <h1>Chargement…</h1>
       </div>
     </div>
+    <app-ai-loader
+      [steps]="['Connexion au back SpaceWatch', 'Lecture de la fiche', 'Calcul des distances lunaires']"
+      [logs]="['GET /asteroids/' + id(), 'closeApproaches triés par date']"
+    />
   }
 </div>

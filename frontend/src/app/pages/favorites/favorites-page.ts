@@ -5,11 +5,14 @@ import { FavoriteApi } from '../../core/api';
 import { CurrentUserService } from '../../core/current-user';
 import { Favorite } from '../../core/models';
 import { Snackbar } from '../../core/snackbar';
+import { AiLoader } from '../../ui/ai-loader';
+import { ConfirmDialog } from '../../ui/confirm-dialog';
+import { StackedEmptyState } from '../../ui/stacked-empty-state';
 
 // Favoris APOD de l'utilisateur courant, en grille de miniatures.
 @Component({
   selector: 'app-favorites-page',
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe, AiLoader, StackedEmptyState],
   templateUrl: './favorites-page.html',
   styles: `
     .thumbs {
@@ -22,17 +25,31 @@ import { Snackbar } from '../../core/snackbar';
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-card);
+      animation: rise 0.5s var(--ease-out) both;
+      animation-delay: calc(var(--i, 0) * 50ms);
+      transition:
+        border-color 0.3s,
+        transform 0.4s var(--spring);
+      &:hover {
+        border-color: var(--control);
+        transform: translateY(-3px);
+        img {
+          transform: scale(1.06);
+        }
+      }
     }
     .media {
       display: grid;
       place-items: center;
       aspect-ratio: 4 / 3;
+      overflow: hidden;
       background: #000;
       color: var(--muted);
       img {
         width: 100%;
         height: 100%;
         object-fit: cover;
+        transition: transform 1s var(--ease-out);
       }
     }
     .cap {
@@ -55,6 +72,7 @@ import { Snackbar } from '../../core/snackbar';
 export class FavoritesPage {
   private readonly favoriteApi = inject(FavoriteApi);
   private readonly snackbar = inject(Snackbar);
+  private readonly confirm = inject(ConfirmDialog);
   protected readonly currentUser = inject(CurrentUserService);
 
   protected readonly favorites = signal<Favorite[]>([]);
@@ -65,9 +83,16 @@ export class FavoritesPage {
     effect(() => this.load(this.currentUser.currentId()));
   }
 
-  protected remove(favorite: Favorite): void {
+  protected async remove(favorite: Favorite): Promise<void> {
     const userId = this.currentUser.currentId();
     if (userId === null) return;
+    const ok = await this.confirm.ask({
+      title: 'Retirer ce favori ?',
+      message: `« ${favorite.title} » ne sera plus dans tes favoris. Tu pourras la rajouter depuis la photo du jour.`,
+      confirmLabel: 'Retirer',
+      danger: true,
+    });
+    if (!ok) return;
     this.favoriteApi.remove(userId, favorite.id).subscribe(() => {
       this.snackbar.show(`« ${favorite.title} » retirée des favoris`);
       this.load(userId);

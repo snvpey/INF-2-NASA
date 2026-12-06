@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { CurrentUserService } from '../../core/current-user';
 import { FavoritesPage } from './favorites-page';
+import { answerConfirm } from '../../ui/confirm-dialog.testing';
 
 describe('FavoritesPage', () => {
   const api = environment.apiUrl;
@@ -37,6 +38,7 @@ describe('FavoritesPage', () => {
   it('retire un favori et recharge la grille', async () => {
     const fixture = await render();
     (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.link.neg')!.click();
+    await answerConfirm();
     http
       .expectOne({ method: 'DELETE', url: `${api}/users/4/favorites/8` })
       .flush(null, { status: 204, statusText: 'No Content' });

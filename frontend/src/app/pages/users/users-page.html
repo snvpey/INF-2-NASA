@@ -9,22 +9,6 @@
     </div>
   </div>
 
-  @if (toDelete(); as user) {
-    <section class="panel" role="alertdialog" aria-labelledby="confirm-title">
-      <header><h2 id="confirm-title">Supprimer {{ user.name }} ?</h2></header>
-      <p class="sub" style="color: var(--muted); margin-bottom: 16px">
-        Ses favoris, sa watchlist et ses notifications seront supprimés. Le journal d'audit garde
-        ses événements.
-      </p>
-      <div class="actions">
-        <button class="btn danger" type="button" (click)="confirmDelete()">
-          Supprimer {{ user.name }}
-        </button>
-        <button class="btn" type="button" (click)="toDelete.set(null)">Annuler</button>
-      </div>
-    </section>
-  }
-
   <div class="grid">
     <section class="panel span-8" aria-labelledby="list-title">
       <header><h2 id="list-title">Comptes</h2></header>
@@ -58,7 +42,7 @@
                         </button>
                       }
                       <button class="link" type="button" (click)="edit(user)">Modifier</button>
-                      <button class="link neg" type="button" (click)="toDelete.set(user)">
+                      <button class="link neg" type="button" (click)="askDelete(user)">
                         Supprimer
                       </button>
                     </span>
@@ -110,7 +94,7 @@
           }
         </div>
         <div class="actions">
-          <button class="btn primary" type="submit" [disabled]="saving()">
+          <button class="btn primary" type="submit" appParticles [disabled]="saving()">
             {{ editing() ? 'Enregistrer' : 'Créer le compte' }}
           </button>
           @if (editing()) {

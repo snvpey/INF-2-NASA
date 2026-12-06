@@ -62,14 +62,34 @@
           (change)="syncEnd.set($any($event.target).value)"
         />
       </div>
-      <button class="btn primary" type="submit" [disabled]="!!syncError() || syncing()">
+      <button class="btn primary" type="submit" appParticles [disabled]="!!syncError() || syncing()">
         {{ syncing() ? 'Synchronisation…' : 'Synchroniser' }}
       </button>
     </form>
     @if (syncError(); as message) {
       <p class="error" id="sync-error">{{ message }}</p>
     }
+    @if (syncing()) {
+      <app-ai-loader
+        class="sync-loader"
+        [steps]="syncSteps"
+        [logs]="['GET /neo/rest/v1/feed', 'start=' + syncStart() + ' end=' + syncEnd(), 'upsert asteroids']"
+        [stepMs]="1400"
+      />
+    }
   </section>
+
+  @if (biggest().length > 1) {
+    <section class="panel" aria-labelledby="carousel-title">
+      <header>
+        <div>
+          <h2 id="carousel-title">Les plus gros</h2>
+          <span class="meta">Les {{ biggest().length }} plus grands diamètres estimés en base</span>
+        </div>
+      </header>
+      <app-asteroid-carousel [asteroids]="biggest()" label="Les plus gros astéroïdes" />
+    </section>
+  }
 
   <section class="panel" aria-labelledby="list-title">
     <header>
@@ -88,15 +108,30 @@
     </header>
 
     @if (loading() && !asteroids().length) {
-      <div class="empty" role="status">Chargement…</div>
+      <app-ai-loader
+        [steps]="['Connexion au back SpaceWatch', 'Lecture des astéroïdes en base', 'Tri par diamètre']"
+        [logs]="['GET /asteroids', onlyHazardous() ? 'hazardous=true' : 'tous les astéroïdes']"
+      />
     } @else if (!sorted().length) {
-      <div class="empty">
-        {{
-          onlyHazardous()
-            ? 'Aucun astéroïde potentiellement dangereux en base.'
-            : 'Aucun astéroïde en base. Lance une synchronisation.'
-        }}
-      </div>
+      @if (onlyHazardous()) {
+        <app-stacked-empty-state
+          icon="orbit"
+          title="Aucun astéroïde dangereux"
+          description="Aucun astéroïde potentiellement dangereux en base pour l'instant. Bonne nouvelle."
+        >
+          <button class="btn" type="button" (click)="toggleHazardous(false)">Voir tous les astéroïdes</button>
+        </app-stacked-empty-state>
+      } @else {
+        <app-stacked-empty-state
+          icon="orbit"
+          title="Aucun astéroïde en base"
+          description="Lance une synchronisation avec la NASA pour importer les passages d'une semaine."
+        >
+          <button class="btn primary" type="button" appParticles [disabled]="!!syncError() || syncing()" (click)="sync()">
+            Synchroniser maintenant
+          </button>
+        </app-stacked-empty-state>
+      }
     } @else {
       <div class="table-wrap">
         <table>

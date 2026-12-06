@@ -19,7 +19,10 @@
 
   <section class="panel" aria-label="Événements traités">
     @if (loading() && !rows().length) {
-      <div class="empty" role="status">Chargement…</div>
+      <app-ai-loader
+        [steps]="['Connexion au back SpaceWatch', 'Lecture du journal JMS', 'Calcul des délais']"
+        [logs]="['GET /audit', 'occurredAt → processedAt']"
+      />
     } @else if (failed()) {
       <div class="empty">Le journal d'audit n'a pas pu être chargé.</div>
     } @else if (!rows().length) {

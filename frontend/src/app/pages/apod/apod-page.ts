@@ -2,18 +2,21 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { RouterLink } from '@angular/router';
 import { ApodApi, FavoriteApi } from '../../core/api';
 import { CurrentUserService } from '../../core/current-user';
 import { errorMessage } from '../../core/error.interceptor';
 import { Apod } from '../../core/models';
 import { Snackbar } from '../../core/snackbar';
+import { AiLoader } from '../../ui/ai-loader';
+import { Particles } from '../../ui/particles';
 
 /** Première photo publiée par la NASA */
 export const FIRST_APOD_DATE = '1995-06-16';
 
 @Component({
   selector: 'app-apod-page',
-  imports: [DatePipe],
+  imports: [DatePipe, RouterLink, AiLoader, Particles],
   templateUrl: './apod-page.html',
   styleUrl: './apod-page.scss',
 })

@@ -3,6 +3,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { AuditApi } from '../../core/api';
 import { CurrentUserService } from '../../core/current-user';
 import { AuditEntry } from '../../core/models';
+import { AiLoader } from '../../ui/ai-loader';
 
 /** Délai entre l'émission de l'événement et son traitement par le consumer JMS */
 export function delayMs(e: AuditEntry): number {
@@ -18,7 +19,7 @@ export function median(values: number[]): number | null {
 
 @Component({
   selector: 'app-audit-page',
-  imports: [DatePipe, DecimalPipe],
+  imports: [DatePipe, DecimalPipe, AiLoader],
   templateUrl: './audit-page.html',
 })
 export class AuditPage implements OnInit {

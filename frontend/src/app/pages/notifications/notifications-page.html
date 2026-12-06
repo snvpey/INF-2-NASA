@@ -33,12 +33,19 @@
 
   <section class="panel" aria-label="Notifications">
     @if (currentUser.currentId() === null) {
-      <div class="empty">Choisis un utilisateur courant dans le menu pour voir ses notifications.</div>
+      <app-stacked-empty-state
+        icon="bell"
+        title="Connecte-toi pour voir tes notifications"
+        description="Chaque compte reçoit ses propres notifications, quelques secondes après chaque événement."
+      >
+        <a class="btn primary" routerLink="/login" [queryParams]="{ returnUrl: '/notifications' }">Se connecter</a>
+      </app-stacked-empty-state>
     } @else if (!sorted().length) {
-      <div class="empty">
-        Aucune notification pour l'instant. Elles arrivent ici quelques secondes après chaque
-        événement.
-      </div>
+      <app-stacked-empty-state
+        icon="bell"
+        title="Aucune notification pour l'instant"
+        description="Elles arrivent ici quelques secondes après chaque événement (création de compte, watchlist…)."
+      />
     } @else {
       <ul class="feed" aria-live="polite">
         @for (n of sorted(); track n.id) {

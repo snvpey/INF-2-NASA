@@ -1,0 +1,151 @@
+<section class="login">
+  <app-shader-backdrop />
+
+  <div class="card" [style.height.px]="height()">
+    <div class="inner" #inner>
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" fill="var(--accent)" />
+          <ellipse
+            cx="12"
+            cy="12"
+            rx="10"
+            ry="4.2"
+            fill="none"
+            stroke="#fff"
+            stroke-width="1.4"
+            transform="rotate(-24 12 12)"
+          />
+          <circle cx="20.2" cy="8.4" r="1.6" fill="#fff" />
+        </svg>
+        <span>SpaceWatch</span>
+      </div>
+
+      @switch (step()) {
+        @case ('email') {
+          <div class="step" [class.back]="back()">
+            <h1>Connexion à SpaceWatch</h1>
+            <p class="sub">Bon retour. Choisis ton compte ou entre ton email.</p>
+
+            @if (quick().length) {
+              <div class="accounts" role="list" aria-label="Comptes existants">
+                @for (u of quick(); track u.id; let i = $index) {
+                  <button
+                    class="account"
+                    type="button"
+                    role="listitem"
+                    [style.--i]="i"
+                    [title]="u.email"
+                    (click)="pick(u)"
+                  >
+                    <span class="avatar">{{ initials(u.name) }}</span>
+                    <span class="nm">{{ u.name }}</span>
+                  </button>
+                }
+              </div>
+              <div class="or"><span>ou</span></div>
+            }
+
+            <form (submit)="$event.preventDefault(); continueWithEmail()" novalidate>
+              <label for="login-email">Adresse email</label>
+              @let shakeKey = shake();
+              <input
+                id="login-email"
+                class="input"
+                type="email"
+                autocomplete="email"
+                placeholder="lea@exemple.fr"
+                [class.shake]="shakeKey % 2 === 1"
+                [class.shake2]="shakeKey > 0 && shakeKey % 2 === 0"
+                [attr.aria-invalid]="!!error()"
+                aria-describedby="login-error"
+                [ngModel]="email()"
+                (ngModelChange)="email.set($event); error.set(null)"
+                name="email"
+              />
+              @if (error(); as message) {
+                <p class="error" id="login-error">
+                  {{ message }}
+                  @if (message.startsWith('Aucun compte')) {
+                    <button type="button" class="link" (click)="startCreate()">
+                      Créer ce compte
+                    </button>
+                  }
+                </p>
+              }
+              <button class="btn primary wide" type="submit" appParticles>Continuer</button>
+            </form>
+
+            <p class="foot">
+              Pas encore de compte ?
+              <button type="button" class="link" (click)="startCreate()">Créer un compte</button>
+            </p>
+          </div>
+        }
+
+        @case ('welcome') {
+          @if (found(); as user) {
+            <div class="step" [class.back]="back()">
+              <span class="avatar big">{{ initials(user.name) }}</span>
+              <h1>Bienvenue, {{ user.name }}</h1>
+              <div class="chip">
+                <span>{{ user.email }}</span>
+                <button type="button" class="link" (click)="go('email', true)">Modifier</button>
+              </div>
+              <button class="btn primary wide" type="button" appParticles (click)="enter()">
+                Entrer dans SpaceWatch
+              </button>
+              <p class="foot">
+                Démo sans mot de passe : le compte choisi devient l'utilisateur courant.
+              </p>
+            </div>
+          }
+        }
+
+        @case ('create') {
+          <div class="step" [class.back]="back()">
+            <h1>Créer un compte</h1>
+            <p class="sub">
+              Une notification de bienvenue arrive quelques secondes après (événement JMS).
+            </p>
+            <form (submit)="$event.preventDefault(); create()" novalidate>
+              <label for="create-name">Nom</label>
+              <input
+                id="create-name"
+                class="input"
+                autocomplete="name"
+                name="name"
+                [ngModel]="name()"
+                (ngModelChange)="name.set($event); error.set(null)"
+              />
+              <label for="create-email">Adresse email</label>
+              <input
+                id="create-email"
+                class="input"
+                type="email"
+                autocomplete="email"
+                name="email"
+                [class.shake]="shake() % 2 === 1"
+                [class.shake2]="shake() > 0 && shake() % 2 === 0"
+                [ngModel]="email()"
+                (ngModelChange)="email.set($event); error.set(null)"
+              />
+              @if (error(); as message) {
+                <p class="error">{{ message }}</p>
+              }
+              <button class="btn primary wide" type="submit" appParticles [disabled]="busy()">
+                {{ busy() ? 'Création…' : 'Créer mon compte' }}
+              </button>
+            </form>
+            <p class="foot">
+              Déjà un compte ?
+              <button type="button" class="link" (click)="go('email', true)">Se connecter</button>
+            </p>
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  <a class="skip" routerLink="/">Continuer sans compte</a>
+</section>

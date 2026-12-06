@@ -1,0 +1,203 @@
+<!-- 1. Hero : shader plein écran, titre tapé à la machine -->
+<section class="hero">
+  <app-shader-backdrop />
+  <div class="grid-lines" aria-hidden="true"></div>
+  <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+  <div class="hero-content">
+    <p class="eyebrow"><span class="sq"></span>Géocroiseurs · APOD · NeoWs</p>
+    <h1>
+      Surveiller le ciel<br />
+      <app-typewriter class="typed" [words]="words" />
+    </h1>
+    <p class="lead">
+      SpaceWatch rassemble les données ouvertes de la NASA : les astéroïdes qui passent près de la
+      Terre, la photo astronomique du jour et ton suivi personnel.
+    </p>
+    <div class="cta">
+      <a class="btn primary big" routerLink="/asteroids" appParticles>
+        Explorer les astéroïdes <app-icon name="arrow" />
+      </a>
+      <a class="btn big ghost" routerLink="/apod">Photo du jour</a>
+    </div>
+  </div>
+
+  <dl class="readouts">
+    <div>
+      <dt>UTC</dt>
+      <dd class="num">{{ clock() }}</dd>
+    </div>
+    <div>
+      <dt>Astéroïdes en base</dt>
+      <dd class="num">{{ loadingAsteroids() ? '···' : asteroids().length }}</dd>
+    </div>
+    <div>
+      <dt>Potentiellement dangereux</dt>
+      <dd class="num">{{ loadingAsteroids() ? '···' : hazardous() }}</dd>
+    </div>
+    <div class="hide-phone">
+      <dt>APOD</dt>
+      <dd class="ellipsis">{{ apod()?.title ?? (apodFailed() ? 'indisponible' : '···') }}</dd>
+    </div>
+  </dl>
+
+  <button class="scroll-cue" type="button" (click)="scrollToStory()">
+    <span>Défiler</span><i aria-hidden="true"></i>
+  </button>
+</section>
+
+<!-- 2. Récit au scroll : le fond (vidéo ou image) change à chaque chapitre -->
+<section class="story" id="story" aria-label="Découvrir SpaceWatch">
+  <div class="stage" aria-hidden="true">
+    @for (c of chapters(); track c.index; let i = $index) {
+      <div class="media" [class.on]="i === shownChapter()">
+        @if (c.media.kind === 'video') {
+          <video
+            #video
+            [attr.data-chapter]="i"
+            [poster]="c.media.poster"
+            [src]="c.media.src"
+            [muted]="true"
+            loop
+            playsinline
+            preload="none"
+          ></video>
+        } @else {
+          <img [src]="c.media.src" alt="" loading="lazy" decoding="async" />
+        }
+        <span class="credit">{{ c.media.credit }}</span>
+      </div>
+    }
+    <div class="shade"></div>
+    <ol class="progress">
+      @for (c of chapters(); track c.index; let i = $index) {
+        <li [class.on]="i === shownChapter()">
+          <span class="num">{{ c.index }}</span
+          ><i></i>
+        </li>
+      }
+    </ol>
+  </div>
+
+  <div class="chapters">
+    @for (c of chapters(); track c.index; let i = $index) {
+      <article class="chapter" #chapter [attr.data-index]="i" [class.on]="i === shownChapter()">
+        <div class="chapter-card">
+          <p class="eyebrow">
+            <span class="num">{{ c.index }}</span> {{ c.eyebrow }}
+          </p>
+          <h2>{{ c.title }}</h2>
+          <p>{{ c.text }}</p>
+          <a class="btn ghost" [routerLink]="c.link">{{ c.cta }} <app-icon name="arrow" /></a>
+        </div>
+      </article>
+    }
+  </div>
+</section>
+
+<!-- 3. Tableau de bord en bento -->
+<section class="dashboard" aria-labelledby="dash-title">
+  <header class="dash-head">
+    <p class="eyebrow"><span class="sq"></span>Tableau de bord</p>
+    <h2 id="dash-title">
+      @if (currentUser.current(); as user) {
+        Le ciel de {{ user.name }}
+      } @else {
+        Le ciel en ce moment
+      }
+    </h2>
+  </header>
+
+  @if (loadingAsteroids()) {
+    <app-ai-loader
+      [steps]="[
+        'Connexion au back SpaceWatch',
+        'Lecture des astéroïdes NeoWs',
+        'Calcul des indicateurs',
+      ]"
+      [logs]="['GET /asteroids', 'tri par diamètre', 'comptage des dangereux']"
+    />
+  } @else {
+    <div class="bento" (pointermove)="spotlight($event)">
+      <a class="bento-card apod-card" routerLink="/apod" [style.--i]="0">
+        @if (apod() || apodFailed()) {
+          <!-- APOD vidéo ou indisponible : image de repli (Webb), la carte ne reste pas vide -->
+          <img [src]="apodImage() ?? fallbackImage" [alt]="apod()?.title ?? ''" />
+        } @else {
+          <div class="apod-ph shimmer-bg"></div>
+        }
+        <div class="apod-text">
+          <span class="tag">{{
+            apod()?.mediaType === 'video' ? 'Vidéo du jour' : 'Photo du jour'
+          }}</span>
+          <b>{{ apod()?.title ?? (apodFailed() ? 'Photo indisponible' : 'Chargement…') }}</b>
+          <span class="go">Ouvrir <app-icon name="arrow" /></span>
+        </div>
+      </a>
+
+      <a class="bento-card" routerLink="/asteroids" [style.--i]="1">
+        <span class="tag">En base</span>
+        <b class="big num">{{ asteroids().length }}</b>
+        <span class="note">astéroïdes synchronisés</span>
+        <span class="meter" aria-hidden="true"><i [style.width.%]="hazardRatio() * 100"></i></span>
+        <span class="note">{{ hazardous() }} potentiellement dangereux</span>
+      </a>
+
+      <a
+        class="bento-card"
+        [routerLink]="largest() ? ['/asteroids', largest()!.id] : '/asteroids'"
+        [style.--i]="2"
+      >
+        <span class="tag">Le plus gros</span>
+        @if (largest(); as a) {
+          <b class="big num">{{ a.diameterMaxKm * 1000 | number: '1.0-0' }}<small> m</small></b>
+          <span class="note">{{ a.name }}</span>
+        } @else {
+          <b class="big">—</b>
+          <span class="note">aucun astéroïde</span>
+        }
+      </a>
+
+      <a class="bento-card wide sync-card" routerLink="/asteroids" [style.--i]="3">
+        <div class="orbits" aria-hidden="true">
+          <span class="o1"></span><span class="o2"></span><span class="planet"></span>
+          <span class="sat"></span>
+        </div>
+        <span class="tag">NeoWs</span>
+        <b>Synchroniser une semaine</b>
+        <span class="note">Importe les passages des 7 prochains jours depuis la NASA.</span>
+      </a>
+
+      @for (t of tiles; track t.label; let i = $index) {
+        <a class="bento-card small" [routerLink]="t.link" [style.--i]="4 + i">
+          <span class="tile-icon"><app-icon [name]="t.icon" /></span>
+          <span class="tag">{{ t.label }}</span>
+          <b class="big num">{{ tileValue(t.label) ?? '—' }}</b>
+          @if (currentUser.currentId() === null) {
+            <span class="note">connecte-toi pour suivre</span>
+          }
+        </a>
+      }
+
+      @if (currentUser.currentId() === null) {
+        <a class="bento-card small login-card" routerLink="/login" [style.--i]="7">
+          <span class="tag">Compte</span>
+          <b>Se connecter</b>
+          <span class="go">Choisir un compte <app-icon name="arrow" /></span>
+        </a>
+      } @else {
+        <a class="bento-card small" routerLink="/audit" [style.--i]="7">
+          <span class="tile-icon"><app-icon name="list" /></span>
+          <span class="tag">Audit</span>
+          <b>Journal JMS</b>
+          <span class="go">Ouvrir <app-icon name="arrow" /></span>
+        </a>
+      }
+    </div>
+  }
+</section>
+
+<footer class="home-foot">
+  <span>SpaceWatch · MIAGE INF2</span>
+  <span>Données et médias : NASA (NeoWs, APOD, Image and Video Library)</span>
+</footer>

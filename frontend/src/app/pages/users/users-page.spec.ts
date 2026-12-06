@@ -5,6 +5,7 @@ import { provideRouter, Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { CurrentUserService } from '../../core/current-user';
 import { UsersPage } from './users-page';
+import { answerConfirm } from '../../ui/confirm-dialog.testing';
 
 describe('UsersPage', () => {
   const api = environment.apiUrl;
@@ -83,8 +84,8 @@ describe('UsersPage', () => {
     const fixture = await render();
     const el = fixture.nativeElement as HTMLElement;
     [...el.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim() === 'Supprimer')!.click();
-    await fixture.whenStable();
-    el.querySelector<HTMLButtonElement>('.btn.danger')!.click();
+    expect(document.querySelector('app-confirm-dialog')?.textContent).toContain('Supprimer Léa Martin ?');
+    await answerConfirm();
 
     http.expectOne({ method: 'DELETE', url: `${api}/users/1` }).flush(null, { status: 204, statusText: 'No Content' });
     http.expectOne(`${api}/users`).flush([]);
